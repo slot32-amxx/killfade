@@ -1,0 +1,122 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its outdated build
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The files of a release are always built with the oldest supported version: they also work on newer ones.
+  # The build with 1.10 only shows that the source compiles there without warnings
+  build:
+    name: Build with AMX Mod X ${{ matrix.amxx }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        amxx: ['1.9', '1.10']
+    env:
+      AMXX: ${{ matrix.amxx }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check translations
+        run: python3 tests/check_lang.py
+
+      # A tag cannot be deleted, so a missing text of the release has to be noticed before it
+      - name: Check the changelog
+        run: bash ci/check_changelog.sh
+
+      - name: Install 32-bit libraries
+        run: bash ci/install_libs.sh
+
+      - name: Download tools
+        run: bash ci/fetch.sh
+
+      # The version in the game shows that this is not a release: 1.2.0+a1b2c3d
+      - name: Mark the development build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('addons/amxmodx/scripting/*.sma') != ''
+        run: sed -i -E "s/^(new const PLUGIN_VERSION\[\] = \"[^\"+]+)\";/\1+${GITHUB_SHA::7}\";/" addons/amxmodx/scripting/*.sma
+
+      - name: Compile
+        run: bash ci/build.sh
+
+      - name: Package
+        run: bash ci/package.sh
+
+      - name: Describe the release for the updater
+        run: python3 ci/manifest.py
+
+      - name: Keep the release files
+        uses: actions/upload-artifact@v7
+        if: matrix.amxx == '1.9'
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+      - name: Keep the test plugins
+        uses: actions/upload-artifact@v7
+        if: matrix.amxx == '1.9'
+        with:
+          name: tests
+          path: build/tests/
+          if-no-files-found: error
+
+  # Runs the release files, exactly as people download them, on a real game server
+  test:
+    name: Test on ${{ matrix.platform }}, AMX Mod X ${{ matrix.amxx }}
+    needs: build
+    runs-on: ${{ matrix.platform == 'windows' && 'windows-2025' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux, windows]
+        amxx: ['1.9', '1.10']
+    env:
+      AMXX: ${{ matrix.amxx }}
+      PLATFORM: ${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install 32-bit libraries
+        if: matrix.platform == 'linux'
+        run: bash ci/install_libs.sh
+
+      - name: Download tools
+        run: bash ci/fetch.sh
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: build/plugins
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: tests
+          path: build/tests
+
+      - uses: actions/cache@v6
+        with:
+          path: .server
+          key: hlds-steam_legacy-${{ matrix.platform }}-1
+
+      - name: Install server
+        run: bash ci/install_server.sh
+
+      - name: Test on a server
+        run: bash tests/run_server.sh
