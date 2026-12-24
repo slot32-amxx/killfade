@@ -102,8 +102,8 @@ public plugin_init()
 	register_clcmd("fade", "CmdConsole");
 	register_clcmd("say /fade", "CmdChat");
 	register_clcmd("say_team /fade", "CmdChat");
-	register_menucmd(register_menuid(MENU_MAIN), MENU_KEY_1 | MENU_KEY_2 | MENU_KEY_3 | MENU_KEY_0, "OnMainMenu");
-	register_menucmd(register_menuid(MENU_COLORS), GetColorKeys(), "OnColorMenu");
+	s32_menu_register(MENU_MAIN, "OnMainMenu");
+	s32_menu_register(MENU_COLORS, "OnColorMenu");
 
 	s32_init("kfd_tag", "KillFade");
 	bind_pcvar_string(create_cvar("kfd_access", "t", _, "Flags from users.ini that allow the fade and its menu, any of them is enough. Empty or 0 for everyone"), g_szAccess, charsmax(g_szAccess));
@@ -185,7 +185,7 @@ public CmdChat(const id)
 
 public OnMainMenu(const id, const iKey)
 {
-	if (iKey == 9 || !CheckAccess(id))
+	if (iKey == S32_KEY_ZERO || !CheckAccess(id))
 	{
 		return PLUGIN_HANDLED;
 	}
@@ -219,7 +219,7 @@ public OnColorMenu(const id, const iKey)
 		return PLUGIN_HANDLED;
 	}
 
-	if (iKey == 9)
+	if (iKey == S32_KEY_ZERO)
 	{
 		ShowMainMenu(id);
 		return PLUGIN_HANDLED;
@@ -351,39 +351,23 @@ OpenMenu(const id)
 
 ShowMainMenu(const id)
 {
-	new szMenu[512];
-	SetGlobalTransTarget(id);
-
-	formatex(szMenu, charsmax(szMenu), "\r[\y%s\r]\w %l^n^n\r1.\w %l: \y%l^n\r2.\w %l: \y%d%%^n\r3.\w %l: \y%l^n^n\r0.\w %l",
-		PLUGIN_NAME, "KFD_MENU_TITLE",
-		"KFD_MENU_COLOR", COLORS[g_ePlayers[id][Player_Color]][Color_Key],
-		"KFD_MENU_OPACITY", GetOpacity(id),
-		"KFD_MENU_FADE", g_ePlayers[id][Player_Off] ? "OFF" : "ON",
-		"EXIT");
-
-	show_menu(id, MENU_KEY_1 | MENU_KEY_2 | MENU_KEY_3 | MENU_KEY_0, szMenu, _, MENU_MAIN);
+	s32_menu_start(id, PLUGIN_NAME, "%l", "KFD_MENU_TITLE");
+	s32_menu_item(fmt("%l", "KFD_MENU_COLOR"), fmt("%l", COLORS[g_ePlayers[id][Player_Color]][Color_Key]));
+	s32_menu_item(fmt("%l", "KFD_MENU_OPACITY"), fmt("%d%%", GetOpacity(id)));
+	s32_menu_item(fmt("%l", "KFD_MENU_STATUS"), fmt("%l", g_ePlayers[id][Player_Off] ? "KFD_STATUS_OFF" : "KFD_STATUS_ON"));
+	s32_menu_show(MENU_MAIN);
 }
 
 ShowColorMenu(const id)
 {
-	new szMenu[512], iLength;
-	SetGlobalTransTarget(id);
-
-	iLength = formatex(szMenu, charsmax(szMenu), "\r[\y%s\r]\w %l^n^n", PLUGIN_NAME, "KFD_MENU_COLOR");
+	s32_menu_start(id, PLUGIN_NAME, "%l", "KFD_MENU_COLOR");
 
 	for (new i = 0; i < sizeof(COLORS); i++)
 	{
-		iLength += formatex(szMenu[iLength], charsmax(szMenu) - iLength, "\r%d.%s %l^n",
-			i + 1, i == g_ePlayers[id][Player_Color] ? "\y" : "\w", COLORS[i][Color_Key]);
+		s32_menu_item(fmt("%l", COLORS[i][Color_Key]), .iState = i == g_ePlayers[id][Player_Color] ? S32_ITEM_CHOSEN : S32_ITEM_NORMAL);
 	}
 
-	formatex(szMenu[iLength], charsmax(szMenu) - iLength, "^n\r0.\w %l", "BACK");
-	show_menu(id, GetColorKeys(), szMenu, _, MENU_COLORS);
-}
-
-GetColorKeys()
-{
-	return ((1 << sizeof(COLORS)) - 1) | MENU_KEY_0;
+	s32_menu_show(MENU_COLORS, true);
 }
 
 ApplyChoice(const id)

@@ -138,7 +138,7 @@ TestMenu()
 
 	amxclient_cmd(g_iKiller, "fade");
 	Check(HasMenu(g_iKiller, g_iMenuMain), "fade opens the menu");
-	Check(bool:equal(g_szMenu, "\r[\yKillFade\r]\w Settings^n^n\r1.\w Color: \yblue^n\r2.\w Opacity: \y30%^n", 72), "the menu has the common look");
+	Check(bool:equal(g_szMenu, "\r[\yKillFade\r]\w Fade after a kill^n^n\r1.\w Color: \yblue^n\r2.\w Opacity: \y30%^n\r3.\w Status: \yenabled^n^n\r0.\w Exit"), "the menu has the common look");
 	CloseMenu(g_iKiller);
 	g_iChat = 0;
 	amxclient_cmd(g_iKiller, "say", "/fade");

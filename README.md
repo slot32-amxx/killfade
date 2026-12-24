@@ -11,7 +11,7 @@ AMX Mod X plugin for Counter-Strike 1.6 that tints the screen of a player for a 
 ## Features
 
 - The color appears smoothly, stays for a moment and disappears, the times can be changed
-- Players choose one of seven colors and the opacity with `/fade` and see the result at once
+- With `/fade` players choose one of seven colors and the opacity, see the result at once, or turn the fade off
 - The choice is kept between maps and visits, no database is needed
 - The fade and the menu can be limited to players with certain flags
 - A player blinded by a flashbang or by `mp_fadetoblack` stays blinded
