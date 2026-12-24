@@ -238,8 +238,8 @@ TestBrokenColors()
 	Press(g_iKiller, 1);
 	Check(Press(g_iKiller, 7) == 1 && IsColor(g_iKiller, 150, 0, 255) && contain(g_szMenu, "\R") == -1, "all seven, without pages");
 
-	write_file(RESULTS, "DONE");
-	server_cmd("quit");
+	// Goes on in killfade_settings.sma
+	server_cmd("changelevel cs_assault");
 }
 
 CheckMenu(const szExpected[], const szName[])
