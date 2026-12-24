@@ -25,7 +25,7 @@ AMX Mod X plugin for Counter-Strike 1.6 that tints the screen of a player for a 
 
 | Menu | Colors |
 | --- | --- |
-| ![Menu with the color, the opacity and a switch](.github/images/menu.png) | ![List of the colors](.github/images/colors.png) |
+| ![Menu with the color, the opacity and a switch](.github/images/menu.png) | ![List of the colors, the chosen one is shown at once](.github/images/colors.png) |
 
 ## Requirements
 
