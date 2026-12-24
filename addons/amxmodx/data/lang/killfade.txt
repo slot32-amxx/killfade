@@ -1,0 +1,324 @@
+[en]
+KFD_MENU_COLOR = Color
+KFD_MENU_OPACITY = Opacity
+KFD_MENU_FADE = Fade after a kill
+KFD_COLOR_BLUE = blue
+KFD_COLOR_CYAN = cyan
+KFD_COLOR_GREEN = green
+KFD_COLOR_YELLOW = yellow
+KFD_COLOR_ORANGE = orange
+KFD_COLOR_RED = red
+KFD_COLOR_PURPLE = purple
+KFD_NOT_SAVED = Your choice is kept only until you leave or the map changes.
+
+[de]
+KFD_MENU_COLOR = Farbe
+KFD_MENU_OPACITY = Deckkraft
+KFD_MENU_FADE = Einfärbung nach einem Kill
+KFD_COLOR_BLUE = blau
+KFD_COLOR_CYAN = cyan
+KFD_COLOR_GREEN = grün
+KFD_COLOR_YELLOW = gelb
+KFD_COLOR_ORANGE = orange
+KFD_COLOR_RED = rot
+KFD_COLOR_PURPLE = violett
+KFD_NOT_SAVED = Deine Auswahl gilt nur, bis du gehst oder die Karte wechselt.
+
+[sr]
+KFD_MENU_COLOR = Boja
+KFD_MENU_OPACITY = Neprozirnost
+KFD_MENU_FADE = Bojenje posle ubistva
+KFD_COLOR_BLUE = plava
+KFD_COLOR_CYAN = cijan
+KFD_COLOR_GREEN = zelena
+KFD_COLOR_YELLOW = žuta
+KFD_COLOR_ORANGE = narandžasta
+KFD_COLOR_RED = crvena
+KFD_COLOR_PURPLE = ljubičasta
+KFD_NOT_SAVED = Vaš izbor važi samo dok ne izađete ili dok se ne promeni mapa.
+
+[tr]
+KFD_MENU_COLOR = Renk
+KFD_MENU_OPACITY = Opaklık
+KFD_MENU_FADE = Öldürme sonrası renk
+KFD_COLOR_BLUE = mavi
+KFD_COLOR_CYAN = camgöbeği
+KFD_COLOR_GREEN = yeşil
+KFD_COLOR_YELLOW = sarı
+KFD_COLOR_ORANGE = turuncu
+KFD_COLOR_RED = kırmızı
+KFD_COLOR_PURPLE = mor
+KFD_NOT_SAVED = Seçiminiz yalnızca siz çıkana veya harita değişene kadar geçerlidir.
+
+[fr]
+KFD_MENU_COLOR = Couleur
+KFD_MENU_OPACITY = Opacité
+KFD_MENU_FADE = Teinte après un frag
+KFD_COLOR_BLUE = bleu
+KFD_COLOR_CYAN = cyan
+KFD_COLOR_GREEN = vert
+KFD_COLOR_YELLOW = jaune
+KFD_COLOR_ORANGE = orange
+KFD_COLOR_RED = rouge
+KFD_COLOR_PURPLE = violet
+KFD_NOT_SAVED = Votre choix est conservé jusqu'à votre départ ou au changement de carte.
+
+[sv]
+KFD_MENU_COLOR = Färg
+KFD_MENU_OPACITY = Opacitet
+KFD_MENU_FADE = Färgton efter en frag
+KFD_COLOR_BLUE = blå
+KFD_COLOR_CYAN = cyan
+KFD_COLOR_GREEN = grön
+KFD_COLOR_YELLOW = gul
+KFD_COLOR_ORANGE = orange
+KFD_COLOR_RED = röd
+KFD_COLOR_PURPLE = lila
+KFD_NOT_SAVED = Ditt val gäller bara tills du lämnar servern eller banan byts.
+
+[da]
+KFD_MENU_COLOR = Farve
+KFD_MENU_OPACITY = Opacitet
+KFD_MENU_FADE = Farvetone efter et drab
+KFD_COLOR_BLUE = blå
+KFD_COLOR_CYAN = cyan
+KFD_COLOR_GREEN = grøn
+KFD_COLOR_YELLOW = gul
+KFD_COLOR_ORANGE = orange
+KFD_COLOR_RED = rød
+KFD_COLOR_PURPLE = lilla
+KFD_NOT_SAVED = Dit valg gælder kun, indtil du går, eller banen skifter.
+
+[pl]
+KFD_MENU_COLOR = Kolor
+KFD_MENU_OPACITY = Krycie
+KFD_MENU_FADE = Zabarwienie po zabójstwie
+KFD_COLOR_BLUE = niebieski
+KFD_COLOR_CYAN = cyjan
+KFD_COLOR_GREEN = zielony
+KFD_COLOR_YELLOW = żółty
+KFD_COLOR_ORANGE = pomarańczowy
+KFD_COLOR_RED = czerwony
+KFD_COLOR_PURPLE = fioletowy
+KFD_NOT_SAVED = Twój wybór działa tylko do wyjścia lub zmiany mapy.
+
+[nl]
+KFD_MENU_COLOR = Kleur
+KFD_MENU_OPACITY = Dekking
+KFD_MENU_FADE = Kleur na een kill
+KFD_COLOR_BLUE = blauw
+KFD_COLOR_CYAN = cyaan
+KFD_COLOR_GREEN = groen
+KFD_COLOR_YELLOW = geel
+KFD_COLOR_ORANGE = oranje
+KFD_COLOR_RED = rood
+KFD_COLOR_PURPLE = paars
+KFD_NOT_SAVED = Je keuze geldt alleen tot je weggaat of de map verandert.
+
+[es]
+KFD_MENU_COLOR = Color
+KFD_MENU_OPACITY = Opacidad
+KFD_MENU_FADE = Tinte tras una baja
+KFD_COLOR_BLUE = azul
+KFD_COLOR_CYAN = cian
+KFD_COLOR_GREEN = verde
+KFD_COLOR_YELLOW = amarillo
+KFD_COLOR_ORANGE = naranja
+KFD_COLOR_RED = rojo
+KFD_COLOR_PURPLE = morado
+KFD_NOT_SAVED = Tu elección solo se guarda hasta que salgas o cambie el mapa.
+
+[bp]
+KFD_MENU_COLOR = Cor
+KFD_MENU_OPACITY = Opacidade
+KFD_MENU_FADE = Cor após uma morte
+KFD_COLOR_BLUE = azul
+KFD_COLOR_CYAN = ciano
+KFD_COLOR_GREEN = verde
+KFD_COLOR_YELLOW = amarelo
+KFD_COLOR_ORANGE = laranja
+KFD_COLOR_RED = vermelho
+KFD_COLOR_PURPLE = roxo
+KFD_NOT_SAVED = Sua escolha vale apenas até você sair ou o mapa mudar.
+
+[cz]
+KFD_MENU_COLOR = Barva
+KFD_MENU_OPACITY = Krytí
+KFD_MENU_FADE = Zabarvení po zabití
+KFD_COLOR_BLUE = modrá
+KFD_COLOR_CYAN = azurová
+KFD_COLOR_GREEN = zelená
+KFD_COLOR_YELLOW = žlutá
+KFD_COLOR_ORANGE = oranžová
+KFD_COLOR_RED = červená
+KFD_COLOR_PURPLE = fialová
+KFD_NOT_SAVED = Vaše volba platí jen do odchodu nebo změny mapy.
+
+[fi]
+KFD_MENU_COLOR = Väri
+KFD_MENU_OPACITY = Peittävyys
+KFD_MENU_FADE = Sävy tapon jälkeen
+KFD_COLOR_BLUE = sininen
+KFD_COLOR_CYAN = syaani
+KFD_COLOR_GREEN = vihreä
+KFD_COLOR_YELLOW = keltainen
+KFD_COLOR_ORANGE = oranssi
+KFD_COLOR_RED = punainen
+KFD_COLOR_PURPLE = violetti
+KFD_NOT_SAVED = Valintasi on voimassa vain, kunnes poistut tai kartta vaihtuu.
+
+[bg]
+KFD_MENU_COLOR = Цвят
+KFD_MENU_OPACITY = Плътност
+KFD_MENU_FADE = Оцветяване след убийство
+KFD_COLOR_BLUE = син
+KFD_COLOR_CYAN = циан
+KFD_COLOR_GREEN = зелен
+KFD_COLOR_YELLOW = жълт
+KFD_COLOR_ORANGE = оранжев
+KFD_COLOR_RED = червен
+KFD_COLOR_PURPLE = лилав
+KFD_NOT_SAVED = Изборът ви важи само до излизане или смяна на картата.
+
+[ro]
+KFD_MENU_COLOR = Culoare
+KFD_MENU_OPACITY = Opacitate
+KFD_MENU_FADE = Colorare după o ucidere
+KFD_COLOR_BLUE = albastru
+KFD_COLOR_CYAN = cyan
+KFD_COLOR_GREEN = verde
+KFD_COLOR_YELLOW = galben
+KFD_COLOR_ORANGE = portocaliu
+KFD_COLOR_RED = roșu
+KFD_COLOR_PURPLE = violet
+KFD_NOT_SAVED = Alegerea ta este valabilă doar până ieși sau se schimbă harta.
+
+[hu]
+KFD_MENU_COLOR = Szín
+KFD_MENU_OPACITY = Fedettség
+KFD_MENU_FADE = Színezés ölés után
+KFD_COLOR_BLUE = kék
+KFD_COLOR_CYAN = cián
+KFD_COLOR_GREEN = zöld
+KFD_COLOR_YELLOW = sárga
+KFD_COLOR_ORANGE = narancs
+KFD_COLOR_RED = piros
+KFD_COLOR_PURPLE = lila
+KFD_NOT_SAVED = A választásod csak a kilépésig vagy a pályaváltásig érvényes.
+
+[lt]
+KFD_MENU_COLOR = Spalva
+KFD_MENU_OPACITY = Nepermatomumas
+KFD_MENU_FADE = Nuspalvinimas po nužudymo
+KFD_COLOR_BLUE = mėlyna
+KFD_COLOR_CYAN = žydra
+KFD_COLOR_GREEN = žalia
+KFD_COLOR_YELLOW = geltona
+KFD_COLOR_ORANGE = oranžinė
+KFD_COLOR_RED = raudona
+KFD_COLOR_PURPLE = violetinė
+KFD_NOT_SAVED = Jūsų pasirinkimas galioja tik iki išėjimo arba žemėlapio pakeitimo.
+
+[sk]
+KFD_MENU_COLOR = Farba
+KFD_MENU_OPACITY = Krytie
+KFD_MENU_FADE = Zafarbenie po zabití
+KFD_COLOR_BLUE = modrá
+KFD_COLOR_CYAN = azúrová
+KFD_COLOR_GREEN = zelená
+KFD_COLOR_YELLOW = žltá
+KFD_COLOR_ORANGE = oranžová
+KFD_COLOR_RED = červená
+KFD_COLOR_PURPLE = fialová
+KFD_NOT_SAVED = Vaša voľba platí len do odchodu alebo zmeny mapy.
+
+[mk]
+KFD_MENU_COLOR = Боја
+KFD_MENU_OPACITY = Непроѕирност
+KFD_MENU_FADE = Обојување по убиство
+KFD_COLOR_BLUE = сина
+KFD_COLOR_CYAN = цијан
+KFD_COLOR_GREEN = зелена
+KFD_COLOR_YELLOW = жолта
+KFD_COLOR_ORANGE = портокалова
+KFD_COLOR_RED = црвена
+KFD_COLOR_PURPLE = виолетова
+KFD_NOT_SAVED = Изборот важи до излегување или промена на мапа.
+
+[hr]
+KFD_MENU_COLOR = Boja
+KFD_MENU_OPACITY = Neprozirnost
+KFD_MENU_FADE = Bojanje nakon ubojstva
+KFD_COLOR_BLUE = plava
+KFD_COLOR_CYAN = cijan
+KFD_COLOR_GREEN = zelena
+KFD_COLOR_YELLOW = žuta
+KFD_COLOR_ORANGE = narančasta
+KFD_COLOR_RED = crvena
+KFD_COLOR_PURPLE = ljubičasta
+KFD_NOT_SAVED = Vaš izbor vrijedi samo do izlaska ili promjene mape.
+
+[bs]
+KFD_MENU_COLOR = Boja
+KFD_MENU_OPACITY = Neprozirnost
+KFD_MENU_FADE = Bojenje nakon ubistva
+KFD_COLOR_BLUE = plava
+KFD_COLOR_CYAN = cijan
+KFD_COLOR_GREEN = zelena
+KFD_COLOR_YELLOW = žuta
+KFD_COLOR_ORANGE = narandžasta
+KFD_COLOR_RED = crvena
+KFD_COLOR_PURPLE = ljubičasta
+KFD_NOT_SAVED = Vaš izbor važi samo do izlaska ili promjene mape.
+
+[ru]
+KFD_MENU_COLOR = Цвет
+KFD_MENU_OPACITY = Непрозрачность
+KFD_MENU_FADE = Вспышка после убийства
+KFD_COLOR_BLUE = синий
+KFD_COLOR_CYAN = голубой
+KFD_COLOR_GREEN = зелёный
+KFD_COLOR_YELLOW = жёлтый
+KFD_COLOR_ORANGE = оранжевый
+KFD_COLOR_RED = красный
+KFD_COLOR_PURPLE = фиолетовый
+KFD_NOT_SAVED = Выбор сохранится только до выхода или смены карты.
+
+[cn]
+KFD_MENU_COLOR = 颜色
+KFD_MENU_OPACITY = 不透明度
+KFD_MENU_FADE = 击杀后屏幕着色
+KFD_COLOR_BLUE = 蓝色
+KFD_COLOR_CYAN = 青色
+KFD_COLOR_GREEN = 绿色
+KFD_COLOR_YELLOW = 黄色
+KFD_COLOR_ORANGE = 橙色
+KFD_COLOR_RED = 红色
+KFD_COLOR_PURPLE = 紫色
+KFD_NOT_SAVED = 您的选择仅保留到您离开或更换地图为止。
+
+[al]
+KFD_MENU_COLOR = Ngjyra
+KFD_MENU_OPACITY = Opaciteti
+KFD_MENU_FADE = Ngjyrosja pas vrasjes
+KFD_COLOR_BLUE = blu
+KFD_COLOR_CYAN = cian
+KFD_COLOR_GREEN = e gjelbër
+KFD_COLOR_YELLOW = e verdhë
+KFD_COLOR_ORANGE = portokalli
+KFD_COLOR_RED = e kuqe
+KFD_COLOR_PURPLE = vjollcë
+KFD_NOT_SAVED = Zgjedhja juaj vlen vetëm derisa të dilni ose të ndryshojë harta.
+
+[pt]
+KFD_MENU_COLOR = Cor
+KFD_MENU_OPACITY = Opacidade
+KFD_MENU_FADE = Cor após uma morte
+KFD_COLOR_BLUE = azul
+KFD_COLOR_CYAN = ciano
+KFD_COLOR_GREEN = verde
+KFD_COLOR_YELLOW = amarelo
+KFD_COLOR_ORANGE = laranja
+KFD_COLOR_RED = vermelho
+KFD_COLOR_PURPLE = roxo
+KFD_NOT_SAVED = A sua escolha só é válida até sair ou o mapa mudar.

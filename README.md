@@ -1,0 +1,116 @@
+# KillFade
+
+[![Download](https://img.shields.io/github/v/release/slot32-amxx/killfade?label=download&color=ffb000)](https://github.com/slot32-amxx/killfade/releases/latest)
+[![AMX Mod X](https://img.shields.io/badge/AMX%20Mod%20X-1.9%20%7C%201.10-555)](#requirements)
+[![Translations](https://img.shields.io/endpoint?url=https%3A%2F%2Fslot32-amxx.github.io%2Fkillfade%2Ftranslations.json)](addons/amxmodx/data/lang/killfade.txt)
+[![Build](https://github.com/slot32-amxx/killfade/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/slot32-amxx/killfade/actions/workflows/build.yml)
+[![Downloads](https://img.shields.io/github/downloads/slot32-amxx/killfade/total?label=downloads&color=555)](https://github.com/slot32-amxx/killfade/releases)
+
+AMX Mod X plugin for Counter-Strike 1.6 that tints the screen of a player for a moment after they kill an enemy. Players choose the color and the opacity in a menu. Built on ReAPI.
+
+## Features
+
+- The color appears smoothly, stays for a moment and disappears, the times can be changed
+- Players choose one of seven colors and the opacity with `/fade` and see the result at once
+- The choice is kept between maps and visits, no database is needed
+- The fade and the menu can be limited to players with certain flags
+- A player blinded by a flashbang or by `mp_fadetoblack` stays blinded
+
+## Requirements
+
+A server on Linux or Windows with:
+
+- [ReHLDS](https://github.com/rehlds/ReHLDS)
+- [ReGameDLL_CS](https://github.com/rehlds/ReGameDLL_CS)
+- [Metamod-r](https://github.com/rehlds/Metamod-R)
+- [AMX Mod X](https://www.amxmodx.org/downloads-new.php) 1.9 or 1.10
+- [ReAPI](https://github.com/rehlds/ReAPI) (tested with 5.29)
+
+The module nVault, which comes with AMX Mod X, is loaded automatically.
+
+## Installation
+
+1. Download `killfade-<version>.zip` from the [releases page](https://github.com/slot32-amxx/killfade/releases).
+2. Extract it into the `cstrike` directory of the server.
+3. Add this line to `addons/amxmodx/configs/plugins.ini`:
+
+    ```
+    killfade.amxx
+    ```
+
+4. Change the map or restart the server.
+
+When updating, replace both `killfade.amxx` and `data/lang/killfade.txt`, and read the [changelog](CHANGELOG.md).
+
+To try changes that are not released yet, take the [development build](https://github.com/slot32-amxx/killfade/releases/tag/dev). It is for testing, not for a normal server.
+
+## Commands
+
+| Command | Where |
+| --- | --- |
+| `/fade` | Chat and team chat |
+| `fade` | Console |
+
+Both open the menu. It works for players with a flag from `kfd_access`, also for dead players and spectators.
+
+The fade is shown to the killer only. There is none for killing a teammate, for a suicide, for the victims of the bomb and for a grenade that kills after the death of its owner. With `mp_freeforall 1` teammates count as enemies.
+
+## Configuration
+
+The plugin creates `addons/amxmodx/configs/plugins/killfade.cfg` on the first start. Changes take effect after a map change.
+
+| Cvar | Default | Description |
+| --- | --- | --- |
+| `kfd_access` | `t` | Flags from `users.ini` that allow the fade and its menu. With several flags any of them is enough. Empty or `0` for everyone |
+| `kfd_opacity` | `30` | Opacity in percent for players who have not chosen it, from 10 to 80. Not above `kfd_max_opacity` |
+| `kfd_max_opacity` | `50` | Highest opacity in percent that players can choose, from 10 to 80. The screen is never covered completely |
+| `kfd_fade_in` | `0.1` | Seconds in which the color appears, up to 2, `0` for at once |
+| `kfd_hold` | `0.1` | Seconds for which the color stays, up to 2 |
+| `kfd_fade_out` | `0.4` | Seconds in which the color disappears, up to 2, `0` for at once |
+| `kfd_keep_days` | `90` | Days after the last visit for which the choice of a player is kept, `0` to keep it forever |
+| `kfd_hide_chat` | `0` | Hide the `/fade` command from the chat |
+| `kfd_tag` | `KillFade` | Tag before the messages, up to 31 bytes. The brackets are added by the plugin. Empty for no tag. Not used if all Slot32 plugins on the server have one tag, see below |
+
+The choice of the players is stored by SteamID in `addons/amxmodx/data/vault/killfade.vault`. Players without a real SteamID, for example `STEAM_ID_LAN`, keep it until they leave or the map changes. If the server crashes, choices made on the last map may be lost.
+
+An existing config is never overwritten. To get cvars added by a newer version, delete the file or add them by hand.
+
+Important events are written to the usual log of AMX Mod X. To see more details while looking for a mistake, add the word `debug` after `killfade.amxx` in `plugins.ini`.
+
+## Shared settings
+
+What all Slot32 plugins on the server have in common is set up once, in `addons/amxmodx/configs/slot32.ini`. The settings are [described on the website](https://slot32-amxx.github.io/settings/).
+
+For example, `chat_tag` sets one tag in the chat for all plugins, and `console_ad = 0` turns off the line with a link to the project in the console of the players.
+
+## For developers
+
+The API is described in [killfade.inc](addons/amxmodx/scripting/include/killfade.inc).
+
+| Function | Description |
+| --- | --- |
+| `kfd_show_pre` | Called before the fade after a kill, can cancel it |
+| `kfd_show_post` | Called after the fade has been shown |
+
+```pawn
+#include <amxmodx>
+#include <killfade>
+
+public kfd_show_pre(const id, const iVictim)
+{
+	// No fade for killing a bot
+	return is_user_bot(iVictim) ? PLUGIN_HANDLED : PLUGIN_CONTINUE;
+}
+```
+
+## Translations
+
+All messages are in `addons/amxmodx/data/lang/killfade.txt`. Corrections and new languages are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
+
+## Building
+
+Builds, tests and releases are automated, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE), Copyright (c) 2026 Roman Kelesidis ([belomaxorka](https://github.com/belomaxorka))
