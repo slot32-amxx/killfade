@@ -95,7 +95,9 @@ Every pull request goes through the same steps as a release:
 1. **Build.** The release files are built with AMX Mod X 1.9. There is only one set of files, it works on 1.9 and 1.10, on Linux and Windows. A build with 1.10 checks that the source compiles there too.
 2. **Test.** The release archive is installed on a real ReHLDS server and started with 1.9 and 1.10, on Linux and Windows. `tests/myplugin_test.sma` runs the commands on behalf of bots and checks the result.
 
-Add a check for every fixed bug and call every native and forward at least once. A version or a system is supported only if all of this passes on it.
+Add a check for every fixed bug and call every native and forward at least once.
+
+Server owners combine settings in every way. Settings that take part in one decision are tested in all combinations, with the values that matter: off, on, default, both limits, a wrong one, and with what a player may have chosen. The test works out the expected result from the README, not from the code, and names the combination that is wrong. A new cvar joins this test in the same pull request. A version or a system is supported only if all of this passes on it.
 
 Before a release `tests/MODES.md` lists the game modes and states: bomb, hostage and VIP maps, maps without a goal, both teams, spectators, dead players, round restarts, team and map changes, a full server. For each of them it says whether the feature has to work there, what happens, and whether bots or a person checked it.
 
