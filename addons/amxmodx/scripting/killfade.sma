@@ -36,7 +36,7 @@ enum ColorInfo
 
 new const COLORS[][ColorInfo] =
 {
-	{ "blue", "KFD_COLOR_BLUE", 0, 90, 255 },
+	{ "blue", "KFD_COLOR_BLUE", 0, 0, 200 },
 	{ "cyan", "KFD_COLOR_CYAN", 0, 210, 255 },
 	{ "green", "KFD_COLOR_GREEN", 0, 200, 60 },
 	{ "yellow", "KFD_COLOR_YELLOW", 255, 220, 0 },
@@ -354,8 +354,8 @@ ShowMainMenu(const id)
 	new szMenu[512];
 	SetGlobalTransTarget(id);
 
-	formatex(szMenu, charsmax(szMenu), "\y%s^n^n\r1. \w%l: \y%l^n\r2. \w%l: \y%d%%^n\r3. \w%l: \y%l^n^n\r0. \w%l",
-		PLUGIN_NAME,
+	formatex(szMenu, charsmax(szMenu), "\r[\y%s\r]\w %l^n^n\r1.\w %l: \y%l^n\r2.\w %l: \y%d%%^n\r3.\w %l: \y%l^n^n\r0.\w %l",
+		PLUGIN_NAME, "KFD_MENU_TITLE",
 		"KFD_MENU_COLOR", COLORS[g_ePlayers[id][Player_Color]][Color_Key],
 		"KFD_MENU_OPACITY", GetOpacity(id),
 		"KFD_MENU_FADE", g_ePlayers[id][Player_Off] ? "OFF" : "ON",
@@ -369,15 +369,15 @@ ShowColorMenu(const id)
 	new szMenu[512], iLength;
 	SetGlobalTransTarget(id);
 
-	iLength = formatex(szMenu, charsmax(szMenu), "\y%s: %l^n^n", PLUGIN_NAME, "KFD_MENU_COLOR");
+	iLength = formatex(szMenu, charsmax(szMenu), "\r[\y%s\r]\w %l^n^n", PLUGIN_NAME, "KFD_MENU_COLOR");
 
 	for (new i = 0; i < sizeof(COLORS); i++)
 	{
-		iLength += formatex(szMenu[iLength], charsmax(szMenu) - iLength, "\r%d. %s%l^n",
+		iLength += formatex(szMenu[iLength], charsmax(szMenu) - iLength, "\r%d.%s %l^n",
 			i + 1, i == g_ePlayers[id][Player_Color] ? "\y" : "\w", COLORS[i][Color_Key]);
 	}
 
-	formatex(szMenu[iLength], charsmax(szMenu) - iLength, "^n\r0. \w%l", "BACK");
+	formatex(szMenu[iLength], charsmax(szMenu) - iLength, "^n\r0.\w %l", "BACK");
 	show_menu(id, GetColorKeys(), szMenu, _, MENU_COLORS);
 }
 

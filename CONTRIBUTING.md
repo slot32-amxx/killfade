@@ -54,6 +54,7 @@ The documentation has mistakes too. If files or scores depend on the answer, che
 - **Commands.** Console commands return `PLUGIN_HANDLED`, otherwise the game answers "Unknown command". Chat commands return `PLUGIN_CONTINUE`, or `PLUGIN_HANDLED_MAIN` to hide the message without taking it from other plugins.
 - **Per-player data.** Size arrays as `MAX_PLAYERS + 1` and clear the slot in `client_putinserver`: slots are reused.
 - **Messages.** Get ids with `get_user_msgid`, never hardcode them. Fill every field with the value the game itself would send.
+- **Menus.** All menus look the same: the title `\r[\yPluginName\r]\w Subtitle`, an empty line, items `\r1.\w Text`, an empty line, `\r0.\w Exit`. Values and the chosen item are yellow (`\y`), an item that cannot be used is grey with its number (`\d`). Colors, brackets and numbers are in the code, language files contain only text. The menu stays open after a choice, `0` in a submenu goes back.
 - **Flooding.** Anything a player can trigger that is sent to everyone needs a cooldown.
 - **Settings.** Use `create_cvar` with a description and limits, `bind_pcvar_*` to read it, and `AutoExecConfig` to create the config. Prefix cvars with a short plugin name. The description in `create_cvar` is the documentation: say what the values mean and how to turn the feature off.
 

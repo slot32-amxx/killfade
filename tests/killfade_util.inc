@@ -26,10 +26,12 @@ new g_iPre, g_iPost;
 stock g_iPostId, g_iPostVictim;
 new bool:g_bCancel;
 new g_iMenuMain, g_iMenuColors;
+stock g_szMenu[192];
 
 StartUtil()
 {
 	RegisterMessage(get_user_msgid("ScreenFade"), "OnTestFade");
+	RegisterMessage(get_user_msgid("ShowMenu"), "OnTestMenu");
 	g_iMenuMain = register_menuid("KillFade Main", 1);
 	g_iMenuColors = register_menuid("KillFade Colors", 1);
 
@@ -54,6 +56,20 @@ public OnTestFade(const iMessage, const iDest, const iEntity)
 		g_eFades[iEntity][Fade_Color][1] = GetMessageData(MsgArg, 5) & 0xFF;
 		g_eFades[iEntity][Fade_Color][2] = GetMessageData(MsgArg, 6) & 0xFF;
 		g_eFades[iEntity][Fade_Alpha] = GetMessageData(MsgArg, 7) & 0xFF;
+	}
+
+	return HC_CONTINUE;
+}
+
+// A long menu is sent in parts, the title is in the first one
+public OnTestMenu(const iMessage, const iDest, const iEntity)
+{
+	new szPart[192];
+	GetMessageData(MsgArg, 4, szPart, charsmax(szPart));
+
+	if (equal(szPart, "\r[", 3))
+	{
+		copy(g_szMenu, charsmax(g_szMenu), szPart);
 	}
 
 	return HC_CONTINUE;

@@ -52,7 +52,7 @@ public TestDefaults()
 	set_user_flags(g_iBot, read_flags("t"));
 
 	Check(Kill(g_iKiller, g_iEnemy) == 1, "a kill shows the fade");
-	Check(IsColor(g_iKiller, 0, 90, 255) && g_eFades[g_iKiller][Fade_Alpha] == 76, "blue with 30%% opacity for a player who has not chosen anything");
+	Check(IsColor(g_iKiller, 0, 0, 200) && g_eFades[g_iKiller][Fade_Alpha] == 76, "blue with 30%% opacity for a player who has not chosen anything");
 	Check(g_eFades[g_iKiller][Fade_Flags] == FFADE_OUT && IsNear(g_eFades[g_iKiller][Fade_Duration], 0.1), "the color appears in 0.1 seconds");
 	Check(g_iPre == 1 && g_iPost == 1 && g_iPostId == g_iKiller && g_iPostVictim == g_iEnemy, "both forwards are called with the killer and the victim");
 	Check(g_eFades[g_iEnemy][Fade_Count] == 0 && g_eFades[g_iMate][Fade_Count] == 0, "nobody else sees it");
@@ -138,6 +138,7 @@ TestMenu()
 
 	amxclient_cmd(g_iKiller, "fade");
 	Check(HasMenu(g_iKiller, g_iMenuMain), "fade opens the menu");
+	Check(bool:equal(g_szMenu, "\r[\yKillFade\r]\w Settings^n^n\r1.\w Color: \yblue^n\r2.\w Opacity: \y30%^n", 72), "the menu has the common look");
 	CloseMenu(g_iKiller);
 	g_iChat = 0;
 	amxclient_cmd(g_iKiller, "say", "/fade");
@@ -149,6 +150,7 @@ TestMenu()
 
 	Press(g_iKiller, 1);
 	Check(HasMenu(g_iKiller, g_iMenuColors), "the list of colors opens");
+	Check(bool:equal(g_szMenu, "\r[\yKillFade\r]\w Color^n^n\r1.\y blue^n\r2.\w cyan^n", 50), "the chosen color is yellow in the list");
 	Check(Press(g_iKiller, 6) == 1 && IsColor(g_iKiller, 230, 0, 0), "red is shown at once");
 	Check(HasMenu(g_iKiller, g_iMenuColors), "the list stays open to try another color");
 	Press(g_iKiller, 0);

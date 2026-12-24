@@ -55,7 +55,7 @@ public TestMap()
 {
 	g_iKiller = CreatePlayer("Killer", TEAM_CT);
 	g_iEnemy = CreatePlayer("Enemy", TEAM_TERRORIST);
-	Check(Kill(g_iKiller, g_iEnemy) == 1 && IsColor(g_iKiller, 0, 90, 255), "%s: a kill shows the fade", MAPS[g_iMap]);
+	Check(Kill(g_iKiller, g_iEnemy) == 1 && IsColor(g_iKiller, 0, 0, 200), "%s: a kill shows the fade", MAPS[g_iMap]);
 	Check(g_iPostId == g_iKiller && g_iPostVictim == g_iEnemy, "%s: other plugins learn about it", MAPS[g_iMap]);
 
 	switch (g_iMap)
@@ -84,12 +84,12 @@ TestSaving()
 	Check(IsValue("STEAM_ID_LAN", "") && IsValue("VALVE_ID_LAN", "") && IsValue("STEAM_ID_PENDING", "") && IsValue("STEAM_0:0:0", ""), "nothing is saved without a real SteamID");
 	Check(Kill(iOther, g_iEnemy) == 1 && IsColor(iOther, 255, 120, 0), "but the choice works until the player leaves");
 
-	TestValue("pink 40 on", 0, 90, 255, 102, "an unknown color");
+	TestValue("pink 40 on", 0, 0, 200, 102, "an unknown color");
 	TestValue("red 900 on", 230, 0, 0, 76, "a wrong opacity");
 	TestValue("red -5 on", 230, 0, 0, 76, "a negative opacity");
 	TestValue("red", 230, 0, 0, 76, "a value that is cut off");
-	TestValue("", 0, 90, 255, 76, "an empty value");
-	TestValue("%s%n%d 40 40 40 40 40 40 40 40 40 40 40", 0, 90, 255, 102, "garbage");
+	TestValue("", 0, 0, 200, 76, "an empty value");
+	TestValue("%s%n%d 40 40 40 40 40 40 40 40 40 40 40", 0, 0, 200, 102, "garbage");
 
 	new iVault = nvault_open("killfade");
 	nvault_touch(iVault, "STEAM_0:1:100", get_systime() - 80 * DAY);
@@ -117,7 +117,7 @@ public TestNewPlayer()
 {
 	new id = CreatePlayer("Newcomer", TEAM_CT);
 	Check(id == g_iKiller, "a new player takes the same slot");
-	Check(Kill(id, g_iEnemy) == 1 && IsColor(id, 0, 90, 255), "and does not inherit the choice");
+	Check(Kill(id, g_iEnemy) == 1 && IsColor(id, 0, 0, 200), "and does not inherit the choice");
 
 	// The map changes while the color is on the screen
 	server_cmd("changelevel as_oilrig");
@@ -149,7 +149,7 @@ public TestVip()
 TestBrokenVault()
 {
 	Authorize(g_iKiller, "STEAM_0:1:100");
-	Check(Kill(g_iKiller, g_iEnemy) == 1 && IsColor(g_iKiller, 0, 90, 255), "the plugin works with a broken vault, the choice is lost");
+	Check(Kill(g_iKiller, g_iEnemy) == 1 && IsColor(g_iKiller, 0, 0, 200), "the plugin works with a broken vault, the choice is lost");
 	Choose(g_iKiller, 3);
 	Check(IsValue("STEAM_0:1:100", "green 40 on"), "and saves new choices");
 
