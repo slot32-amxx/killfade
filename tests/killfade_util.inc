@@ -26,7 +26,7 @@ new g_iPre, g_iPost;
 stock g_iPostId, g_iPostVictim;
 new bool:g_bCancel;
 new g_iMenuMain, g_iMenuColors;
-stock g_szMenu[192];
+stock g_szMenu[512];
 
 StartUtil()
 {
@@ -61,16 +61,18 @@ public OnTestFade(const iMessage, const iDest, const iEntity)
 	return HC_CONTINUE;
 }
 
-// A long menu is sent in parts, the title is in the first one
+// A long menu is sent in parts, the title starts the first one
 public OnTestMenu(const iMessage, const iDest, const iEntity)
 {
 	new szPart[192];
 	GetMessageData(MsgArg, 4, szPart, charsmax(szPart));
 
-	if (equal(szPart, "\r[", 3))
+	if (equal(szPart, "\r[\yKillFade", 13))
 	{
-		copy(g_szMenu, charsmax(g_szMenu), szPart);
+		g_szMenu[0] = EOS;
 	}
+
+	add(g_szMenu, charsmax(g_szMenu), szPart);
 
 	return HC_CONTINUE;
 }

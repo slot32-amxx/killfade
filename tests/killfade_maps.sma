@@ -162,8 +162,9 @@ TestBrokenVault()
 	}
 
 	Check(iLast == MaxClients && Kill(iLast, g_iEnemy) == 1, "the last slot of a full server sees the fade");
-	write_file(RESULTS, "DONE");
-	server_cmd("quit");
+
+	// Goes on in killfade_colors.sma
+	server_cmd("changelevel de_aztec");
 }
 
 // 40% and the color with this number

@@ -11,7 +11,8 @@ AMX Mod X plugin for Counter-Strike 1.6 that tints the screen of a player for a 
 ## Features
 
 - The color appears smoothly, stays for a moment and disappears, the times can be changed
-- With `/fade` players choose one of seven colors and the opacity, see the result at once, or turn the fade off
+- With `/fade` players choose a color and the opacity, see the result at once, or turn the fade off
+- The server owner can add colors, set the ones by default or turn the menu off
 - The choice is kept between maps and visits, no database is needed
 - The fade and the menu can be limited to players with certain flags
 - A player blinded by a flashbang or by `mp_fadetoblack` stays blinded
@@ -72,20 +73,49 @@ The plugin creates `addons/amxmodx/configs/plugins/killfade.cfg` on the first st
 | Cvar | Default | Description |
 | --- | --- | --- |
 | `kfd_access` | `t` | Flags from `users.ini` that allow the fade and its menu. With several flags any of them is enough. Empty or `0` for everyone |
+| `kfd_menu` | `1` | Let players choose with `/fade`. `0` turns the menu off: everyone has `kfd_color` and `kfd_opacity`, choices made before are kept but not used |
+| `kfd_color` | `blue` | Color for players who have not chosen it, a name from `killfade.ini` |
 | `kfd_opacity` | `30` | Opacity in percent for players who have not chosen it, from 10 to 80. Not above `kfd_max_opacity` |
 | `kfd_max_opacity` | `50` | Highest opacity in percent that players can choose, from 10 to 80. The screen is never covered completely |
 | `kfd_fade_in` | `0.1` | Seconds in which the color appears, up to 2, `0` for at once |
 | `kfd_hold` | `0.1` | Seconds for which the color stays, up to 2 |
 | `kfd_fade_out` | `0.4` | Seconds in which the color disappears, up to 2, `0` for at once |
 | `kfd_keep_days` | `90` | Days after the last visit for which the choice of a player is kept, `0` to keep it forever |
-| `kfd_hide_chat` | `0` | Hide the `/fade` command from the chat |
+| `kfd_hide_chat` | `0` | `1` to hide the message `/fade` that a player writes. The menu still opens, all other messages stay |
 | `kfd_tag` | `KillFade` | Tag before the messages, up to 31 bytes. The brackets are added by the plugin. Empty for no tag. Not used if all Slot32 plugins on the server have one tag, see below |
 
-Until a player chooses something in the menu, their fade is blue with the opacity from `kfd_opacity`.
+Until a player chooses something in the menu, their fade has the color `kfd_color` and the opacity `kfd_opacity`.
 
 The choice of the players is stored by SteamID in `addons/amxmodx/data/vault/killfade.vault`. It survives map changes, restarts of the server and long breaks: every visit starts the days of `kfd_keep_days` again. To forget all choices, stop the server and delete the file. Players without a real SteamID, for example `STEAM_ID_LAN`, keep their choice until they leave or the map changes, because they all have the same one. If the server crashes, choices made on the last map may be lost.
 
 An existing config is never overwritten. To get cvars added by a newer version, delete the file or add them by hand.
+
+### Colors
+
+The colors of the menu are in `addons/amxmodx/configs/killfade.ini`, which the plugin creates on the first start. Add, change, remove or reorder the lines, up to 35 colors:
+
+```ini
+; name = red green blue text
+blue = 0 0 200 KFD_COLOR_BLUE
+pink = 255 105 180 Pink
+gold = 212 175 55 KFD_COLOR_GOLD
+```
+
+- **Name:** up to 15 letters `a-z`, digits or `_`. The choice of a player is saved with it. If a color is removed, players who had chosen it get `kfd_color`.
+- **Red, green, blue:** from 0 to 255. A color close to white looks like a flashbang.
+- **Text:** what players see, as it is or as a language key.
+
+For a text in several languages write a key of your own and put its translations into the new file `addons/amxmodx/data/lang/killfade_custom.txt`. Do not add them to `killfade.txt`: an update replaces that file.
+
+```ini
+[en]
+KFD_COLOR_GOLD = gold
+
+[ru]
+KFD_COLOR_GOLD = золотой
+```
+
+Lines with mistakes are skipped and named in the log.
 
 Important events are written to the usual log of AMX Mod X. To see more details while looking for a mistake, add the word `debug` after `killfade.amxx` in `plugins.ini`.
 

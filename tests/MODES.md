@@ -18,7 +18,8 @@ Where the plugin has to work and how it is checked. "Bots" means the tests that 
 | `sv_restart` | Yes | As usual | Bots |
 | Change of the team | Yes | The teams are compared at the moment of the kill | Bots kill in both teams |
 | New player in the slot of another one | Yes | Does not inherit the choice | Bots |
-| Change of the map | Yes | The choice is kept, a fade on the screen ends | Bots, four maps in a row |
+| Change of the map | Yes | The choice is kept, a fade on the screen ends. The colors are read again | Bots, seven maps in a row |
+| Menu turned off | Fade only | Everyone has the color and the opacity of the server, `/fade` is an ordinary message | Bots, `de_aztec`; in the game |
 | Full server | Yes | The last slot works too | Bots, 32 players |
 | Empty server | Nothing to do | There is nobody to show the fade to | |
 | Bots, HLTV | No | They get no messages. HLTV never kills | Bots |

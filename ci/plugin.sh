@@ -1,7 +1,7 @@
 # What is special about this plugin. All the other files in ci/ come from the standards and are the same everywhere.
 
 # The tests go through several maps
-TEST_TIME=120
+TEST_TIME=200
 
 # The test plugins share tests/killfade_util.inc
 compile_tests() {

@@ -12,8 +12,8 @@
 
 #pragma semicolon 1
 
-#if S32_VERSION < 10200
-	#error This plugin needs slot32.inc 1.2.0 or newer
+#if S32_VERSION < 10300
+	#error This plugin needs slot32.inc 1.3.0 or newer
 #endif
 
 new const PLUGIN_NAME[] = "KillFade";
@@ -24,17 +24,22 @@ new const VAULT[] = "killfade";
 new const MENU_MAIN[] = "KillFade Main";
 new const MENU_COLORS[] = "KillFade Colors";
 
-// The names are written to the vault, never change them. There is no white: it looks like a flashbang
+// Translations of the colors that the owner of the server adds. An update replaces killfade.txt, but not this file
+new const OWN_DICTIONARY[] = "killfade_custom.txt";
+
+const MAX_COLORS = 35;
+
 enum ColorInfo
 {
-	Color_Name[8],
-	Color_Key[20],
+	Color_Name[16], // written to the vault
+	Color_Text[48], // language key or the text itself
 	Color_Red,
 	Color_Green,
 	Color_Blue
 };
 
-new const COLORS[][ColorInfo] =
+// Written to killfade.ini when there is no such file. There is no white: it looks like a flashbang
+new const DEFAULT_COLORS[][ColorInfo] =
 {
 	{ "blue", "KFD_COLOR_BLUE", 0, 0, 200 },
 	{ "cyan", "KFD_COLOR_CYAN", 0, 210, 255 },
@@ -61,17 +66,21 @@ const Float:FADE_MARGIN = 0.3;
 
 const Float:FOREVER = 999999.0;
 const TASK_DISAPPEAR = 53000;
+const NOT_CHOSEN = -1;
 
 enum PlayerInfo
 {
 	bool:Player_Off,
-	Player_Color,
-	Player_Opacity, // 0: not chosen, kfd_opacity is used
+	Player_Color, // NOT_CHOSEN: kfd_color is used
+	Player_Opacity, // NOT_CHOSEN: kfd_opacity is used
+	Player_Page, // of the list of colors
 	Player_SteamId[MAX_AUTHID_LENGTH], // empty: nothing to save the choice with
 	Float:Player_BusyUntil // the screen shows a fade of the game or of another plugin
 };
 
 new g_ePlayers[MAX_PLAYERS + 1][PlayerInfo];
+new g_eColors[MAX_COLORS][ColorInfo];
+new g_iColors;
 
 new g_iVault = INVALID_HANDLE;
 new g_iMsgScreenFade;
@@ -80,6 +89,8 @@ new g_iForwardPost;
 new bool:g_bOwnMessage;
 
 new g_szAccess[32];
+new bool:g_bMenu;
+new g_szColor[16];
 new g_iOpacity;
 new g_iMaxOpacity;
 new Float:g_flAppear;
@@ -98,6 +109,9 @@ public plugin_init()
 	register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
 	register_dictionary("common.txt");
 	register_dictionary("killfade.txt");
+	RegisterOwnDictionary();
+
+	ReadColors();
 
 	register_clcmd("fade", "CmdConsole");
 	register_clcmd("say /fade", "CmdChat");
@@ -107,13 +121,15 @@ public plugin_init()
 
 	s32_init("kfd_tag", "KillFade");
 	bind_pcvar_string(create_cvar("kfd_access", "t", _, "Flags from users.ini that allow the fade and its menu, any of them is enough. Empty or 0 for everyone"), g_szAccess, charsmax(g_szAccess));
+	bind_pcvar_num(create_cvar("kfd_menu", "1", _, "Let players choose the color and the opacity with /fade. 0 turns the menu off, then everyone has kfd_color and kfd_opacity", true, 0.0, true, 1.0), g_bMenu);
+	bind_pcvar_string(create_cvar("kfd_color", "blue", _, "Color for players who have not chosen it, a name from configs/killfade.ini"), g_szColor, charsmax(g_szColor));
 	bind_pcvar_num(create_cvar("kfd_opacity", "30", _, "Opacity in percent for players who have not chosen it, not above kfd_max_opacity", true, 10.0, true, 80.0), g_iOpacity);
 	bind_pcvar_num(create_cvar("kfd_max_opacity", "50", _, "Highest opacity in percent that players can choose", true, 10.0, true, 80.0), g_iMaxOpacity);
 	bind_pcvar_float(create_cvar("kfd_fade_in", "0.1", _, "Seconds in which the color appears, 0 for at once", true, 0.0, true, 2.0), g_flAppear);
 	bind_pcvar_float(create_cvar("kfd_hold", "0.1", _, "Seconds for which the color stays, 0 to start disappearing at once", true, 0.0, true, 2.0), g_flHold);
 	bind_pcvar_float(create_cvar("kfd_fade_out", "0.4", _, "Seconds in which the color disappears, 0 for at once", true, 0.0, true, 2.0), g_flDisappear);
 	bind_pcvar_num(create_cvar("kfd_keep_days", "90", _, "Days after the last visit for which the choice of a player is kept, 0 to keep it forever", true, 0.0, true, 3650.0), g_iKeepDays);
-	bind_pcvar_num(create_cvar("kfd_hide_chat", "0", _, "Hide the /fade command from the chat", true, 0.0, true, 1.0), g_bHideChat);
+	bind_pcvar_num(create_cvar("kfd_hide_chat", "0", _, "Hide the message /fade of a player from the chat, the menu still opens. Other messages stay", true, 0.0, true, 1.0), g_bHideChat);
 	AutoExecConfig(true, "killfade");
 
 	RegisterHookChain(RG_CSGameRules_PlayerKilled, "OnPlayerKilled", true);
@@ -134,6 +150,11 @@ public plugin_init()
 
 public OnConfigsExecuted()
 {
+	if (FindColor(g_szColor) == NOT_CHOSEN)
+	{
+		log_amx("kfd_color: there is no color ^"%s^" in killfade.ini, ^"%s^" is used", g_szColor, g_eColors[0][Color_Name]);
+	}
+
 	if (g_iVault != INVALID_HANDLE && g_iKeepDays > 0)
 	{
 		nvault_prune(g_iVault, 0, get_systime() - g_iKeepDays * 86400);
@@ -168,15 +189,26 @@ public client_authorized(id, const szSteamId[])
 	}
 }
 
-// The game does not know this command: without PLUGIN_HANDLED it answers "Unknown command"
+// The game does not know this command: without PLUGIN_HANDLED it answers "Unknown command".
+// That is right when the menu is turned off
 public CmdConsole(const id)
 {
+	if (!g_bMenu)
+	{
+		return PLUGIN_CONTINUE;
+	}
+
 	OpenMenu(id);
 	return PLUGIN_HANDLED;
 }
 
 public CmdChat(const id)
 {
+	if (!g_bMenu)
+	{
+		return PLUGIN_CONTINUE;
+	}
+
 	OpenMenu(id);
 
 	// HANDLED_MAIN hides the message, but lets other plugins see it
@@ -185,7 +217,7 @@ public CmdChat(const id)
 
 public OnMainMenu(const id, const iKey)
 {
-	if (iKey == S32_KEY_ZERO || !CheckAccess(id))
+	if (iKey == S32_KEY_ZERO || !g_bMenu || !CheckAccess(id))
 	{
 		return PLUGIN_HANDLED;
 	}
@@ -194,6 +226,7 @@ public OnMainMenu(const id, const iKey)
 	{
 		case 0:
 		{
+			g_ePlayers[id][Player_Page] = GetColor(id) / S32_PAGE_ITEMS;
 			ShowColorMenu(id);
 			return PLUGIN_HANDLED;
 		}
@@ -214,21 +247,34 @@ public OnMainMenu(const id, const iKey)
 
 public OnColorMenu(const id, const iKey)
 {
-	if (!CheckAccess(id))
+	if (!g_bMenu || !CheckAccess(id))
 	{
 		return PLUGIN_HANDLED;
 	}
 
-	if (iKey == S32_KEY_ZERO)
+	switch (iKey)
 	{
-		ShowMainMenu(id);
-		return PLUGIN_HANDLED;
+		case S32_KEY_ZERO:
+		{
+			ShowMainMenu(id);
+			return PLUGIN_HANDLED;
+		}
+		case S32_KEY_PREVIOUS:
+		{
+			g_ePlayers[id][Player_Page]--;
+		}
+		case S32_KEY_NEXT:
+		{
+			g_ePlayers[id][Player_Page]++;
+		}
+		default:
+		{
+			g_ePlayers[id][Player_Color] = g_ePlayers[id][Player_Page] * S32_PAGE_ITEMS + iKey;
+			g_ePlayers[id][Player_Off] = false;
+			ApplyChoice(id);
+		}
 	}
 
-	g_ePlayers[id][Player_Color] = iKey;
-	g_ePlayers[id][Player_Off] = false;
-
-	ApplyChoice(id);
 	ShowColorMenu(id);
 	return PLUGIN_HANDLED;
 }
@@ -241,7 +287,7 @@ public OnPlayerKilled(const iVictim, const iKiller)
 		return;
 	}
 
-	if (g_ePlayers[iKiller][Player_Off] || !CanShowFade(iKiller) || !s32_has_access(iKiller, g_szAccess))
+	if (IsOff(iKiller) || !CanShowFade(iKiller) || !s32_has_access(iKiller, g_szAccess))
 	{
 		return;
 	}
@@ -301,13 +347,27 @@ public TaskDisappear(const iTask)
 	}
 }
 
+RegisterOwnDictionary()
+{
+	new szPath[PLATFORM_MAX_PATH];
+	get_localinfo("amxx_datadir", szPath, charsmax(szPath));
+	format(szPath, charsmax(szPath), "%s/lang/%s", szPath, OWN_DICTIONARY);
+
+	// AMX Mod X writes an error to the log about a missing file
+	if (file_exists(szPath))
+	{
+		register_dictionary(OWN_DICTIONARY);
+	}
+}
+
 ResetPlayer(const id)
 {
 	remove_task(id + TASK_DISAPPEAR);
 
 	g_ePlayers[id][Player_Off] = false;
-	g_ePlayers[id][Player_Color] = 0;
-	g_ePlayers[id][Player_Opacity] = 0;
+	g_ePlayers[id][Player_Color] = NOT_CHOSEN;
+	g_ePlayers[id][Player_Opacity] = NOT_CHOSEN;
+	g_ePlayers[id][Player_Page] = 0;
 	g_ePlayers[id][Player_SteamId][0] = EOS;
 	g_ePlayers[id][Player_BusyUntil] = 0.0;
 }
@@ -352,7 +412,7 @@ OpenMenu(const id)
 ShowMainMenu(const id)
 {
 	s32_menu_start(id, PLUGIN_NAME, "%l", "KFD_MENU_TITLE");
-	s32_menu_item(fmt("%l", "KFD_MENU_COLOR"), fmt("%l", COLORS[g_ePlayers[id][Player_Color]][Color_Key]));
+	s32_menu_item(fmt("%l", "KFD_MENU_COLOR"), GetColorText(id, GetColor(id)));
 	s32_menu_item(fmt("%l", "KFD_MENU_OPACITY"), fmt("%d%%", GetOpacity(id)));
 	s32_menu_item(fmt("%l", "KFD_MENU_STATUS"), fmt("%l", g_ePlayers[id][Player_Off] ? "KFD_STATUS_OFF" : "KFD_STATUS_ON"));
 	s32_menu_show(MENU_MAIN);
@@ -360,30 +420,201 @@ ShowMainMenu(const id)
 
 ShowColorMenu(const id)
 {
-	s32_menu_start(id, PLUGIN_NAME, "%l", "KFD_MENU_CHOOSE");
+	new iPages = (g_iColors + S32_PAGE_ITEMS - 1) / S32_PAGE_ITEMS;
+	new iFirst = g_ePlayers[id][Player_Page] * S32_PAGE_ITEMS;
+	new iChosen = GetColor(id);
 
-	for (new i = 0; i < sizeof(COLORS); i++)
+	s32_menu_start(id, PLUGIN_NAME, "%l", "KFD_MENU_CHOOSE");
+	s32_menu_pages(g_ePlayers[id][Player_Page], iPages);
+
+	for (new i = iFirst; i < min(iFirst + S32_PAGE_ITEMS, g_iColors); i++)
 	{
-		s32_menu_item(fmt("%l", COLORS[i][Color_Key]), .iState = i == g_ePlayers[id][Player_Color] ? S32_ITEM_CHOSEN : S32_ITEM_NORMAL);
+		s32_menu_item(GetColorText(id, i), .iState = i == iChosen ? S32_ITEM_CHOSEN : S32_ITEM_NORMAL);
 	}
 
-	s32_menu_show(MENU_COLORS, "BACK");
+	// "8. Back" on the pages turns them, so "0" needs other words there
+	s32_menu_show(MENU_COLORS, iPages > 1 ? "KFD_MENU_RETURN" : "BACK");
 }
 
 ApplyChoice(const id)
 {
 	SavePlayer(id);
 
-	if (!g_ePlayers[id][Player_Off] && CanShowFade(id))
+	if (!IsOff(id) && CanShowFade(id))
 	{
 		ShowFade(id);
 	}
 }
 
+// While the menu is turned off, nobody can change their choice, so it is not used. It stays in the vault
+bool:IsOff(const id)
+{
+	return g_bMenu && g_ePlayers[id][Player_Off];
+}
+
+GetColor(const id)
+{
+	if (g_bMenu && g_ePlayers[id][Player_Color] != NOT_CHOSEN)
+	{
+		return g_ePlayers[id][Player_Color];
+	}
+
+	return max(FindColor(g_szColor), 0);
+}
+
 GetOpacity(const id)
 {
-	new iOpacity = g_ePlayers[id][Player_Opacity] ? g_ePlayers[id][Player_Opacity] : g_iOpacity;
+	new iOpacity = g_bMenu && g_ePlayers[id][Player_Opacity] != NOT_CHOSEN ? g_ePlayers[id][Player_Opacity] : g_iOpacity;
 	return min(iOpacity, g_iMaxOpacity);
+}
+
+GetColorText(const id, const iColor)
+{
+	new szText[48];
+
+	if (!LookupLangKey(szText, charsmax(szText), g_eColors[iColor][Color_Text], id))
+	{
+		copy(szText, charsmax(szText), g_eColors[iColor][Color_Text]);
+	}
+
+	return szText;
+}
+
+FindColor(const szName[])
+{
+	for (new i = 0; i < g_iColors; i++)
+	{
+		if (equali(szName, g_eColors[i][Color_Name]))
+		{
+			return i;
+		}
+	}
+
+	return NOT_CHOSEN;
+}
+
+ReadColors()
+{
+	new szPath[PLATFORM_MAX_PATH], szLine[192], iLine;
+	get_localinfo("amxx_configsdir", szPath, charsmax(szPath));
+	add(szPath, charsmax(szPath), "/killfade.ini");
+
+	if (!file_exists(szPath))
+	{
+		CreateColors(szPath);
+	}
+
+	new iFile = fopen(szPath, "rt");
+
+	while (iFile && fgets(iFile, szLine, charsmax(szLine)))
+	{
+		iLine++;
+
+		// Notepad may put this mark at the start of the file
+		if (iLine == 1)
+		{
+			replace_string(szLine, charsmax(szLine), "^xEF^xBB^xBF", "");
+		}
+
+		trim(szLine);
+
+		if (szLine[0] && szLine[0] != ';')
+		{
+			AddColor(szLine, iLine);
+		}
+	}
+
+	if (iFile)
+	{
+		fclose(iFile);
+	}
+
+	if (!g_iColors)
+	{
+		log_amx("There are no colors in killfade.ini, the usual ones are used");
+
+		for (new i = 0; i < sizeof(DEFAULT_COLORS); i++)
+		{
+			g_eColors[g_iColors++] = DEFAULT_COLORS[i];
+		}
+	}
+}
+
+// name = red green blue text
+AddColor(const szLine[], const iLine)
+{
+	new szName[32], szRest[160], szPart[3][8], aColor[3], bool:bValid = true;
+	strtok2(szLine, szName, charsmax(szName), szRest, charsmax(szRest), '=', TRIM_FULL);
+
+	for (new i = 0; i < 3; i++)
+	{
+		strtok2(szRest, szPart[i], charsmax(szPart[]), szRest, charsmax(szRest), ' ', TRIM_FULL);
+		aColor[i] = str_to_num(szPart[i]);
+		bValid = bValid && is_str_num(szPart[i]) && 0 <= aColor[i] <= 255;
+	}
+
+	if (!bValid || !IsColorName(szName))
+	{
+		log_amx("killfade.ini, line %d is skipped: it has to look like ^"pink = 255 105 180 Pink^", the name up to 15 letters a-z, digits or _", iLine);
+		return;
+	}
+
+	if (FindColor(szName) != NOT_CHOSEN)
+	{
+		log_amx("killfade.ini, line %d is skipped: the color ^"%s^" is already there", iLine, szName);
+		return;
+	}
+
+	if (g_iColors == MAX_COLORS)
+	{
+		log_amx("killfade.ini, line %d is skipped: there can be %d colors", iLine, MAX_COLORS);
+		return;
+	}
+
+	copy(g_eColors[g_iColors][Color_Name], charsmax(g_eColors[][Color_Name]), szName);
+	copy(g_eColors[g_iColors][Color_Text], charsmax(g_eColors[][Color_Text]), szRest[0] ? szRest : szName);
+	g_eColors[g_iColors][Color_Red] = aColor[0];
+	g_eColors[g_iColors][Color_Green] = aColor[1];
+	g_eColors[g_iColors][Color_Blue] = aColor[2];
+	g_iColors++;
+}
+
+// The name is written to the vault with spaces around it
+bool:IsColorName(const szName[])
+{
+	new i;
+
+	while (szName[i] == '_' || 'a' <= szName[i] <= 'z' || isdigit(szName[i]))
+	{
+		i++;
+	}
+
+	return i && !szName[i] && i <= charsmax(g_eColors[][Color_Name]);
+}
+
+CreateColors(const szPath[])
+{
+	new iFile = fopen(szPath, "wt");
+
+	if (!iFile)
+	{
+		return;
+	}
+
+	fputs(iFile, "; Colors in the menu of KillFade, in this order. Changes take effect after a map change.^n;^n");
+	fputs(iFile, "; name = red green blue text^n;^n");
+	fputs(iFile, "; name: up to 15 letters a-z, digits or _. The choice of the players is saved with it: a new name is a new color^n");
+	fputs(iFile, "; red green blue: from 0 to 255^n");
+	fputs(iFile, "; text: what players see. A text as it is or a language key^n;^n");
+	fputs(iFile, "; Write your own language keys to data/lang/killfade_custom.txt, an update does not touch that file^n");
+	fputs(iFile, "; Example: pink = 255 105 180 Pink^n^n");
+
+	for (new i = 0; i < sizeof(DEFAULT_COLORS); i++)
+	{
+		fprintf(iFile, "%s = %d %d %d %s^n", DEFAULT_COLORS[i][Color_Name], DEFAULT_COLORS[i][Color_Red], DEFAULT_COLORS[i][Color_Green], DEFAULT_COLORS[i][Color_Blue], DEFAULT_COLORS[i][Color_Text]);
+	}
+
+	fclose(iFile);
 }
 
 GetNextOpacity(const iOpacity)
@@ -420,7 +651,7 @@ ShowFade(const id)
 
 SendFade(const id, const Float:flDuration, const Float:flHold, const iFlags)
 {
-	new iColor = g_ePlayers[id][Player_Color];
+	new iColor = GetColor(id);
 
 	g_bOwnMessage = true;
 	message_begin(MSG_ONE_UNRELIABLE, g_iMsgScreenFade, .player = id);
@@ -428,9 +659,9 @@ SendFade(const id, const Float:flDuration, const Float:flHold, const iFlags)
 	write_short(max(floatround(flDuration * FADE_SECOND), 1));
 	write_short(floatround(flHold * FADE_SECOND));
 	write_short(iFlags);
-	write_byte(COLORS[iColor][Color_Red]);
-	write_byte(COLORS[iColor][Color_Green]);
-	write_byte(COLORS[iColor][Color_Blue]);
+	write_byte(g_eColors[iColor][Color_Red]);
+	write_byte(g_eColors[iColor][Color_Green]);
+	write_byte(g_eColors[iColor][Color_Blue]);
 	write_byte(GetOpacity(id) * 255 / 100);
 	message_end();
 	g_bOwnMessage = false;
@@ -462,17 +693,11 @@ LoadPlayer(const id)
 		return;
 	}
 
-	new szColor[8], szOpacity[8], szOff[4];
+	new szColor[16], szOpacity[8], szOff[4];
 	parse(szValue, szColor, charsmax(szColor), szOpacity, charsmax(szOpacity), szOff, charsmax(szOff));
 
 	// A wrong part keeps its default value, the others are used
-	for (new i = 0; i < sizeof(COLORS); i++)
-	{
-		if (equal(szColor, COLORS[i][Color_Name]))
-		{
-			g_ePlayers[id][Player_Color] = i;
-		}
-	}
+	g_ePlayers[id][Player_Color] = FindColor(szColor);
 
 	new iOpacity = str_to_num(szOpacity);
 
@@ -510,7 +735,21 @@ SavePlayer(const id)
 	nvault_set(g_iVault, g_ePlayers[id][Player_SteamId], szValue);
 }
 
+// "blue 30 on". A color or an opacity that is not chosen is "-"
 FormatChoice(const id, szValue[], const iLength)
 {
-	formatex(szValue, iLength, "%s %d %s", COLORS[g_ePlayers[id][Player_Color]][Color_Name], g_ePlayers[id][Player_Opacity], g_ePlayers[id][Player_Off] ? "off" : "on");
+	new iColor = g_ePlayers[id][Player_Color], iOpacity = g_ePlayers[id][Player_Opacity];
+	new szColor[16] = "-", szOpacity[8] = "-";
+
+	if (iColor != NOT_CHOSEN)
+	{
+		copy(szColor, charsmax(szColor), g_eColors[iColor][Color_Name]);
+	}
+
+	if (iOpacity != NOT_CHOSEN)
+	{
+		num_to_str(iOpacity, szOpacity, charsmax(szOpacity));
+	}
+
+	formatex(szValue, iLength, "%s %s %s", szColor, szOpacity, g_ePlayers[id][Player_Off] ? "off" : "on");
 }
