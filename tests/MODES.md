@@ -10,8 +10,8 @@ Where the plugin has to work and how it is checked. "Bots" means the tests that 
 | Map without a goal | Yes | As usual | Bots, `boot_camp` |
 | Terrorist, Counter-Terrorist | Yes | The same for both, a teammate gives no fade. With `mp_freeforall` everyone is an enemy | Bots |
 | Spectator, player without a team | Menu only | They can choose and see the preview. The fade of the player they watch is not shown to them | Bots, spectator |
-| Dead player | Menu only | No fade for a grenade that kills after the death of its owner. The preview does not uncover the screen with `mp_fadetoblack` | Bots |
-| Player blinded by a flashbang | No | Neither a kill nor the menu gives the sight back, the choice is saved | Bots with a real flashbang |
+| Dead player | Menu only | No fade for a grenade that kills after the death of its owner. The preview does not uncover the screen with `mp_fadetoblack` | Bots, and in the game |
+| Player blinded by a flashbang | No | Neither a kill nor the menu gives the sight back, the choice is saved | Bots with a real flashbang, and in the game |
 | Fade of the map or of another plugin | No | It is not replaced | Bots |
 | Several kills in a row | Yes | The fade starts again, the opacity does not add up | Bots |
 | Start of a round, between rounds | Yes | The game clears the screen at a spawn, the fade ends there | Bots |

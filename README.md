@@ -16,6 +16,16 @@ AMX Mod X plugin for Counter-Strike 1.6 that tints the screen of a player for a 
 - The fade and the menu can be limited to players with certain flags
 - A player blinded by a flashbang or by `mp_fadetoblack` stays blinded
 
+## Screenshots
+
+| Before a kill | Right after a kill |
+| --- | --- |
+| ![View of a player before a kill](.github/images/before.png) | ![The same view with a blue tint after a kill](.github/images/fade.png) |
+
+| Menu | Colors |
+| --- | --- |
+| ![Menu with the color, the opacity and a switch](.github/images/menu.png) | ![List of the colors](.github/images/colors.png) |
+
 ## Requirements
 
 A server on Linux or Windows with:
