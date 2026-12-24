@@ -77,11 +77,11 @@ The plugin creates `addons/amxmodx/configs/plugins/killfade.cfg` on the first st
 | `kfd_fade_in` | `0.1` | Seconds in which the color appears, up to 2, `0` for at once |
 | `kfd_hold` | `0.1` | Seconds for which the color stays, up to 2 |
 | `kfd_fade_out` | `0.4` | Seconds in which the color disappears, up to 2, `0` for at once |
-| `kfd_keep_days` | `90` | Days after the last visit for which the choice of a player is kept, `0` to keep it forever |
+| `kfd_keep_days` | `365` | Days after the last visit for which the choice of a player is kept, `0` to keep it forever |
 | `kfd_hide_chat` | `0` | Hide the `/fade` command from the chat |
 | `kfd_tag` | `KillFade` | Tag before the messages, up to 31 bytes. The brackets are added by the plugin. Empty for no tag. Not used if all Slot32 plugins on the server have one tag, see below |
 
-The choice of the players is stored by SteamID in `addons/amxmodx/data/vault/killfade.vault`. Players without a real SteamID, for example `STEAM_ID_LAN`, keep it until they leave or the map changes. If the server crashes, choices made on the last map may be lost.
+The choice of the players is stored by SteamID in `addons/amxmodx/data/vault/killfade.vault`. It survives map changes, restarts of the server and long breaks: every visit starts the days of `kfd_keep_days` again. To forget all choices, stop the server and delete the file. Players without a real SteamID, for example `STEAM_ID_LAN`, keep their choice until they leave or the map changes, because they all have the same one. If the server crashes, choices made on the last map may be lost.
 
 An existing config is never overwritten. To get cvars added by a newer version, delete the file or add them by hand.
 

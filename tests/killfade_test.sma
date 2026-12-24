@@ -150,7 +150,7 @@ TestMenu()
 
 	Press(g_iKiller, 1);
 	Check(HasMenu(g_iKiller, g_iMenuColors), "the list of colors opens");
-	Check(bool:equal(g_szMenu, "\r[\yKillFade\r]\w Color^n^n\r1.\y blue^n\r2.\w cyan^n", 50), "the chosen color is yellow in the list");
+	Check(bool:equal(g_szMenu, "\r[\yKillFade\r]\w Choose a color^n^n\r1.\y blue^n\r2.\w cyan^n", 59), "the chosen color is yellow in the list");
 	Check(Press(g_iKiller, 6) == 1 && IsColor(g_iKiller, 230, 0, 0), "red is shown at once");
 	Check(HasMenu(g_iKiller, g_iMenuColors), "the list stays open to try another color");
 	Press(g_iKiller, 0);

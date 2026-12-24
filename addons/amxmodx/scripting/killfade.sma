@@ -112,7 +112,7 @@ public plugin_init()
 	bind_pcvar_float(create_cvar("kfd_fade_in", "0.1", _, "Seconds in which the color appears, 0 for at once", true, 0.0, true, 2.0), g_flAppear);
 	bind_pcvar_float(create_cvar("kfd_hold", "0.1", _, "Seconds for which the color stays, 0 to start disappearing at once", true, 0.0, true, 2.0), g_flHold);
 	bind_pcvar_float(create_cvar("kfd_fade_out", "0.4", _, "Seconds in which the color disappears, 0 for at once", true, 0.0, true, 2.0), g_flDisappear);
-	bind_pcvar_num(create_cvar("kfd_keep_days", "90", _, "Days after the last visit for which the choice of a player is kept, 0 to keep it forever", true, 0.0, true, 3650.0), g_iKeepDays);
+	bind_pcvar_num(create_cvar("kfd_keep_days", "365", _, "Days after the last visit for which the choice of a player is kept, 0 to keep it forever", true, 0.0, true, 3650.0), g_iKeepDays);
 	bind_pcvar_num(create_cvar("kfd_hide_chat", "0", _, "Hide the /fade command from the chat", true, 0.0, true, 1.0), g_bHideChat);
 	AutoExecConfig(true, "killfade");
 
@@ -360,14 +360,14 @@ ShowMainMenu(const id)
 
 ShowColorMenu(const id)
 {
-	s32_menu_start(id, PLUGIN_NAME, "%l", "KFD_MENU_COLOR");
+	s32_menu_start(id, PLUGIN_NAME, "%l", "KFD_MENU_CHOOSE");
 
 	for (new i = 0; i < sizeof(COLORS); i++)
 	{
 		s32_menu_item(fmt("%l", COLORS[i][Color_Key]), .iState = i == g_ePlayers[id][Player_Color] ? S32_ITEM_CHOSEN : S32_ITEM_NORMAL);
 	}
 
-	s32_menu_show(MENU_COLORS, true);
+	s32_menu_show(MENU_COLORS, "BACK");
 }
 
 ApplyChoice(const id)
