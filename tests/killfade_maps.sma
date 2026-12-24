@@ -92,9 +92,9 @@ TestSaving()
 	TestValue("%s%n%d 40 40 40 40 40 40 40 40 40 40 40", 0, 0, 200, 102, "garbage");
 
 	new iVault = nvault_open("killfade");
-	nvault_touch(iVault, "STEAM_0:1:100", get_systime() - 360 * DAY);
+	nvault_touch(iVault, "STEAM_0:1:100", get_systime() - 85 * DAY);
 	nvault_set(iVault, "STEAM_0:1:101", "red 40 on");
-	nvault_touch(iVault, "STEAM_0:1:101", get_systime() - 370 * DAY);
+	nvault_touch(iVault, "STEAM_0:1:101", get_systime() - 95 * DAY);
 
 	server_cmd("kick #%d", get_user_userid(g_iKiller));
 	set_task(0.5, "TestNewPlayer");
