@@ -2,6 +2,23 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Upgrading
+
+- PluginUpdater only reports this version: `kfd_hide_chat` is gone, so replace the files by hand.
+- An existing `configs/plugins/killfade.cfg` is not changed. It still has `kfd_access "t"`, so only players with this flag have the fade and the menu. To open them to everyone, write `kfd_access ""` there and change the map.
+- If you have deleted the line `kfd_access` from the config, everyone has access after the update. To keep the limit, add `kfd_access "t"`.
+- The line `kfd_hide_chat` in the config does nothing any more and does no harm. You can delete it. If it was `1`, `/fade` is seen in the chat again.
+
+### Changed
+
+- The fade and the menu are for everyone by default: `kfd_access` is empty.
+
+### Removed
+
+- `kfd_hide_chat`: `/fade` is always seen in the chat, as it was by default.
+
 ## 1.0.0 - 2026-12-24
 
 First release.

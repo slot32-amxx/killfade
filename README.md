@@ -62,7 +62,7 @@ To try changes that are not released yet, take the [development build](https://g
 | `/fade` | Chat and team chat |
 | `fade` | Console |
 
-Both open the menu. It works for players with a flag from `kfd_access`, also for dead players and spectators.
+Both open the menu, also for dead players and spectators. If `kfd_access` is set, only players with one of its flags can use it.
 
 The fade is shown to the killer only. There is none for killing a teammate, for a suicide, for the victims of the bomb and for a grenade that kills after the death of its owner. With `mp_freeforall 1` teammates count as enemies.
 
@@ -72,7 +72,7 @@ The plugin creates `addons/amxmodx/configs/plugins/killfade.cfg` on the first st
 
 | Cvar | Default | Description |
 | --- | --- | --- |
-| `kfd_access` | `t` | Flags from `users.ini` that allow the fade and its menu. With several flags any of them is enough. Empty or `0` for everyone |
+| `kfd_access` | | Flags from `users.ini` that allow the fade and its menu, for example `t`. With several flags any of them is enough. Empty or `0` for everyone |
 | `kfd_menu` | `1` | Let players choose with `/fade`. `0` turns the menu off: everyone has `kfd_color` and `kfd_opacity`, choices made before are kept but not used |
 | `kfd_color` | `blue` | Color for players who have not chosen it, a name from `killfade.ini` |
 | `kfd_opacity` | `30` | Opacity in percent for players who have not chosen it, from 10 to 80. Not above `kfd_max_opacity` |
@@ -81,7 +81,6 @@ The plugin creates `addons/amxmodx/configs/plugins/killfade.cfg` on the first st
 | `kfd_hold` | `0.1` | Seconds for which the color stays, up to 2 |
 | `kfd_fade_out` | `0.4` | Seconds in which the color disappears, up to 2, `0` for at once |
 | `kfd_keep_days` | `90` | Days after the last visit for which the choice of a player is kept, `0` to keep it forever |
-| `kfd_hide_chat` | `0` | `1` to hide the message `/fade` that a player writes. The menu still opens, all other messages stay |
 | `kfd_tag` | `KillFade` | Tag before the messages, up to 31 bytes. The brackets are added by the plugin. Empty for no tag. Not used if all Slot32 plugins on the server have one tag, see below |
 
 Until a player chooses something in the menu, their fade has the color `kfd_color` and the opacity `kfd_opacity`.

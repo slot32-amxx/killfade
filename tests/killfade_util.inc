@@ -90,8 +90,9 @@ public kfd_show_post(const id, const iVictim)
 	g_iPostVictim = iVictim;
 }
 
-// The engine sends nothing to fake clients, without the flag it treats the bot like a player
-stock CreatePlayer(const szName[], const TeamName:iTeam, const szFlags[] = "t")
+// The engine sends nothing to fake clients, without the flag it treats the bot like a player.
+// "z" is what AMX Mod X gives to everyone who is not in users.ini
+stock CreatePlayer(const szName[], const TeamName:iTeam, const szFlags[] = "z")
 {
 	new id = CreateBot(szName, iTeam);
 	set_entvar(id, var_flags, get_entvar(id, var_flags) & ~FL_FAKECLIENT);
