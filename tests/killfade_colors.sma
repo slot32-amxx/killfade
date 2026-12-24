@@ -6,6 +6,7 @@
 
 new const MAPS[][] = { "de_aztec", "cs_italy", "de_inferno" };
 new const COLORS_FILE[] = "addons/amxmodx/configs/killfade.ini";
+new const CONFIG[] = "addons/amxmodx/configs/plugins/killfade.cfg";
 new const DICTIONARY[] = "addons/amxmodx/data/lang/killfade_custom.txt";
 
 new g_iMap = -1;
@@ -96,6 +97,14 @@ public plugin_end()
 		delete_file(COLORS_FILE);
 		write_file(COLORS_FILE, "nothing useful");
 	}
+	else if (g_iMap == 2)
+	{
+		// A config of version 1.0.0, the removed setting stands before another one
+		delete_file(CONFIG);
+		write_file(CONFIG, "kfd_access ^"t^"");
+		write_file(CONFIG, "kfd_hide_chat ^"1^"");
+		write_file(CONFIG, "kfd_opacity ^"20^"");
+	}
 }
 
 public TestMap()
@@ -146,18 +155,11 @@ TestDefaults()
 	Press(g_iKiller, 4);
 	Check(IsValue("STEAM_0:1:300", "yellow 30 on"), "then the color is chosen too");
 
-	set_cvar_num("kfd_hide_chat", 1);
+	CloseMenu(g_iKiller);
 	g_iChat = 0;
-	amxclient_cmd(g_iKiller, "say", "/fade");
-	Check(g_iChat == 0, "kfd_hide_chat hides /fade");
-	set_task(1.5, "TestChat");
-}
-
-// Apart from the first message because of the flood protection of the game
-public TestChat()
-{
 	amxclient_cmd(g_iKiller, "say", "hello /fade");
-	Check(g_iChat == 1, "kfd_hide_chat does not hide other messages");
+	Check(g_iChat == 1 && !HasMenu(g_iKiller, g_iMenuMain), "/fade inside of another message opens nothing");
+	// The flood protection of the game would stop the next message
 	set_task(1.5, "TestMenuOff");
 }
 

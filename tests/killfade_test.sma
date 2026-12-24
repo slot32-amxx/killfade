@@ -5,7 +5,7 @@
 
 new const CONFIG[] = "addons/amxmodx/configs/plugins/killfade.cfg";
 
-new g_iKiller, g_iMate, g_iEnemy, g_iNoAccess, g_iBot;
+new g_iKiller, g_iMate, g_iEnemy, g_iFlagged, g_iBot;
 new g_iChat;
 new bool:g_bActive;
 
@@ -42,16 +42,18 @@ public OnSay()
 
 public TestDefaults()
 {
+	new szAccess[32];
+	get_cvar_string("kfd_access", szAccess, charsmax(szAccess));
 	Check(bool:file_exists(CONFIG), "the config is created");
+	Check(!szAccess[0], "everyone has access by default (%s)", szAccess);
 
 	g_iKiller = CreatePlayer("Killer", TEAM_CT);
 	g_iMate = CreatePlayer("Mate", TEAM_CT);
 	g_iEnemy = CreatePlayer("Enemy", TEAM_TERRORIST);
-	g_iNoAccess = CreatePlayer("NoAccess", TEAM_CT, "b");
+	g_iFlagged = CreatePlayer("Flagged", TEAM_CT, "t");
 	g_iBot = CreateBot("Bot", TEAM_CT);
-	set_user_flags(g_iBot, read_flags("t"));
 
-	Check(Kill(g_iKiller, g_iEnemy) == 1, "a kill shows the fade");
+	Check(Kill(g_iKiller, g_iEnemy) == 1, "a kill shows the fade to a player without flags");
 	Check(IsColor(g_iKiller, 0, 0, 200) && g_eFades[g_iKiller][Fade_Alpha] == 76, "blue with 30%% opacity for a player who has not chosen anything");
 	Check(g_eFades[g_iKiller][Fade_Flags] == FFADE_OUT && IsNear(g_eFades[g_iKiller][Fade_Duration], 0.1), "the color appears in 0.1 seconds");
 	Check(g_iPre == 1 && g_iPost == 1 && g_iPostId == g_iKiller && g_iPostVictim == g_iEnemy, "both forwards are called with the killer and the victim");
@@ -64,15 +66,16 @@ public TestDisappear()
 {
 	Check(g_eFades[g_iKiller][Fade_Count] == 2 && g_eFades[g_iKiller][Fade_Flags] == FFADE_IN && IsNear(g_eFades[g_iKiller][Fade_Duration], 0.4), "then it disappears in 0.4 seconds");
 
-	Check(Kill(g_iNoAccess, g_iEnemy) == 0 && g_iPre == 0, "no fade without the flag");
-	set_cvar_string("kfd_access", "0");
-	Check(Kill(g_iNoAccess, g_iEnemy) == 1, "kfd_access 0 is for everyone");
-	set_cvar_string("kfd_access", "");
-	Check(Kill(g_iNoAccess, g_iEnemy) == 1, "an empty kfd_access is for everyone");
 	set_cvar_string("kfd_access", "t");
-	remove_user_flags(g_iKiller);
-	Check(Kill(g_iKiller, g_iEnemy) == 0, "a player who has lost the flag has no fade");
-	set_user_flags(g_iKiller, read_flags("t"));
+	Check(Kill(g_iKiller, g_iEnemy) == 0 && g_iPre == 0, "kfd_access t: no fade without the flag");
+	Check(Kill(g_iFlagged, g_iEnemy) == 1, "kfd_access t: a player with the flag has the fade");
+	remove_user_flags(g_iFlagged);
+	Check(Kill(g_iFlagged, g_iEnemy) == 0, "a player who has lost the flag has no fade");
+	set_user_flags(g_iFlagged, read_flags("t"));
+	set_cvar_string("kfd_access", "0");
+	Check(Kill(g_iKiller, g_iEnemy) == 1, "kfd_access 0 is for everyone");
+	set_cvar_string("kfd_access", "");
+	Check(Kill(g_iKiller, g_iEnemy) == 1, "an empty kfd_access is for everyone");
 
 	MakeFake(g_iBot);
 	Kill(g_iBot, g_iEnemy);
@@ -132,12 +135,18 @@ public TestTimes()
 
 TestMenu()
 {
-	CloseMenu(g_iNoAccess);
-	amxclient_cmd(g_iNoAccess, "fade");
-	Check(!HasMenu(g_iNoAccess, g_iMenuMain), "no menu without the flag");
+	set_cvar_string("kfd_access", "t");
+	CloseMenu(g_iKiller);
+	amxclient_cmd(g_iKiller, "fade");
+	Check(!HasMenu(g_iKiller, g_iMenuMain), "kfd_access t: no menu without the flag");
+	amxclient_cmd(g_iFlagged, "fade");
+	Check(HasMenu(g_iFlagged, g_iMenuMain), "kfd_access t: a player with the flag opens the menu");
+	remove_user_flags(g_iFlagged);
+	Check(Press(g_iFlagged, 2) == 0 && !HasMenu(g_iFlagged, g_iMenuMain), "an open menu does not work after the flag is lost");
+	set_cvar_string("kfd_access", "");
 
 	amxclient_cmd(g_iKiller, "fade");
-	Check(HasMenu(g_iKiller, g_iMenuMain), "fade opens the menu");
+	Check(HasMenu(g_iKiller, g_iMenuMain), "fade opens the menu for a player without flags");
 	Check(bool:equal(g_szMenu, "\r[\yKillFade\r]\w Fade after a kill^n^n\r1.\w Color: \yblue^n\r2.\w Opacity: \y30%^n\r3.\w Status: \yenabled^n^n\r0.\w Exit"), "the menu has the common look");
 	CloseMenu(g_iKiller);
 	g_iChat = 0;
@@ -171,18 +180,13 @@ TestMenu()
 	Check(g_eFades[g_iMate][Fade_Alpha] == 204, "the screen is never covered completely (%d)", g_eFades[g_iMate][Fade_Alpha]);
 	set_cvar_num("kfd_max_opacity", 50);
 	set_cvar_num("kfd_opacity", 30);
-
-	remove_user_flags(g_iKiller);
-	Check(Press(g_iKiller, 2) == 0 && !HasMenu(g_iKiller, g_iMenuMain), "an open menu does not work after the flag is lost");
-	set_user_flags(g_iKiller, read_flags("t"));
 }
 
 public TestForeignFade()
 {
-	set_cvar_num("kfd_hide_chat", 1);
 	g_iChat = 0;
 	amxclient_cmd(g_iMate, "say_team", "/fade");
-	Check(HasMenu(g_iMate, g_iMenuMain) && g_iChat == 0, "kfd_hide_chat hides the command, the menu opens");
+	Check(HasMenu(g_iMate, g_iMenuMain) && g_iChat == 1, "/fade in the team chat opens the menu and is visible too");
 
 	// The fade of another plugin comes while ours is on the screen
 	Kill(g_iKiller, g_iEnemy);

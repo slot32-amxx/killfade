@@ -97,7 +97,6 @@ new Float:g_flAppear;
 new Float:g_flHold;
 new Float:g_flDisappear;
 new g_iKeepDays;
-new bool:g_bHideChat;
 
 public plugin_natives()
 {
@@ -120,7 +119,7 @@ public plugin_init()
 	s32_menu_register(MENU_COLORS, "OnColorMenu");
 
 	s32_init("kfd_tag", "KillFade");
-	bind_pcvar_string(create_cvar("kfd_access", "t", _, "Flags from users.ini that allow the fade and its menu, any of them is enough. Empty or 0 for everyone"), g_szAccess, charsmax(g_szAccess));
+	bind_pcvar_string(create_cvar("kfd_access", "", _, "Flags from users.ini that allow the fade and its menu, any of them is enough. Empty or 0 for everyone"), g_szAccess, charsmax(g_szAccess));
 	bind_pcvar_num(create_cvar("kfd_menu", "1", _, "Let players choose the color and the opacity with /fade. 0 turns the menu off, then everyone has kfd_color and kfd_opacity", true, 0.0, true, 1.0), g_bMenu);
 	bind_pcvar_string(create_cvar("kfd_color", "blue", _, "Color for players who have not chosen it, a name from configs/killfade.ini"), g_szColor, charsmax(g_szColor));
 	bind_pcvar_num(create_cvar("kfd_opacity", "30", _, "Opacity in percent for players who have not chosen it, not above kfd_max_opacity", true, 10.0, true, 80.0), g_iOpacity);
@@ -129,7 +128,6 @@ public plugin_init()
 	bind_pcvar_float(create_cvar("kfd_hold", "0.1", _, "Seconds for which the color stays, 0 to start disappearing at once", true, 0.0, true, 2.0), g_flHold);
 	bind_pcvar_float(create_cvar("kfd_fade_out", "0.4", _, "Seconds in which the color disappears, 0 for at once", true, 0.0, true, 2.0), g_flDisappear);
 	bind_pcvar_num(create_cvar("kfd_keep_days", "90", _, "Days after the last visit for which the choice of a player is kept, 0 to keep it forever", true, 0.0, true, 3650.0), g_iKeepDays);
-	bind_pcvar_num(create_cvar("kfd_hide_chat", "0", _, "Hide the message /fade of a player from the chat, the menu still opens. Other messages stay", true, 0.0, true, 1.0), g_bHideChat);
 	AutoExecConfig(true, "killfade");
 
 	RegisterHookChain(RG_CSGameRules_PlayerKilled, "OnPlayerKilled", true);
@@ -204,15 +202,12 @@ public CmdConsole(const id)
 
 public CmdChat(const id)
 {
-	if (!g_bMenu)
+	if (g_bMenu)
 	{
-		return PLUGIN_CONTINUE;
+		OpenMenu(id);
 	}
 
-	OpenMenu(id);
-
-	// HANDLED_MAIN hides the message, but lets other plugins see it
-	return g_bHideChat ? PLUGIN_HANDLED_MAIN : PLUGIN_CONTINUE;
+	return PLUGIN_CONTINUE;
 }
 
 public OnMainMenu(const id, const iKey)

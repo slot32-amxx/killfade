@@ -8,7 +8,8 @@
 const PER_FRAME = 120;
 const TASK_DISAPPEAR = 53000;
 
-new const ACCESS[][] = { "t", "m", "" }; // the player has the first flag, not the second one
+new const ACCESS[][] = { "", "0", "t", "mt" };
+new const FLAGS[][] = { "z", "t" }; // without flags and with one that the last two let in
 new const CHOSEN_COLORS[][] = { "-", "red", "gone" }; // the last one is not in killfade.ini
 new const CHOSEN_OPACITIES[][] = { "-", "20", "70" };
 new const DEFAULT_COLORS[][] = { "cyan", "nope" };
@@ -46,17 +47,32 @@ public TestStart()
 {
 	g_iPlayer = CreatePlayer("Player", TEAM_CT);
 	g_iEnemy = CreatePlayer("Enemy", TEAM_TERRORIST);
-	TestChat();
+	TestOldConfig();
+	TestCommands();
 	TestOpacitySteps();
 	TestTimes();
 	TestKeepDays();
 	TestChoices();
 }
 
+// killfade_colors.sma has left a config of version 1.0.0 for this map
+TestOldConfig()
+{
+	new iFlagged = CreatePlayer("Flagged", TEAM_CT, "t");
+	Check(Kill(g_iPlayer, g_iEnemy) == 0, "an old config with kfd_access t: still no fade without the flag");
+	Check(Kill(iFlagged, g_iEnemy) == 1 && g_eFades[iFlagged][Fade_Alpha] == 51, "an old config is read to the end");
+	Check(!cvar_exists("kfd_hide_chat"), "the removed setting does not come back with it");
+	server_cmd("kick #%d", get_user_userid(iFlagged));
+
+	set_cvar_string("kfd_access", "");
+	set_cvar_num("kfd_opacity", 30);
+	rg_round_respawn(g_iEnemy);
+}
+
 // Who sees the fade, in which color and how strong
 public TestChoices()
 {
-	new iTotal = 2 * sizeof(ACCESS) * sizeof(CHOSEN_COLORS) * sizeof(CHOSEN_OPACITIES) * 2 * sizeof(DEFAULT_COLORS) * sizeof(DEFAULT_OPACITIES) * sizeof(LIMITS);
+	new iTotal = 2 * sizeof(ACCESS) * sizeof(FLAGS) * sizeof(CHOSEN_COLORS) * sizeof(CHOSEN_OPACITIES) * 2 * sizeof(DEFAULT_COLORS) * sizeof(DEFAULT_OPACITIES) * sizeof(LIMITS);
 
 	for (new i = 0; i < PER_FRAME && g_iCase < iTotal; i++)
 	{
@@ -69,26 +85,26 @@ public TestChoices()
 		return;
 	}
 
-	Check(!g_iWrong, "%d combinations of access, menu, choice, defaults and limit (%d wrong)", iTotal, g_iWrong);
+	Check(!g_iWrong, "%d combinations of access, flags, menu, choice, defaults and limit (%d wrong)", iTotal, g_iWrong);
 	write_file(RESULTS, "DONE");
 	server_cmd("quit");
 }
 
 TestChoice(iCase)
 {
-	new iMenu = Next(iCase, 2), iAccess = Next(iCase, sizeof(ACCESS)), iColor = Next(iCase, sizeof(CHOSEN_COLORS));
+	new iMenu = Next(iCase, 2), iAccess = Next(iCase, sizeof(ACCESS)), iFlags = Next(iCase, sizeof(FLAGS)), iColor = Next(iCase, sizeof(CHOSEN_COLORS));
 	new iOpacity = Next(iCase, sizeof(CHOSEN_OPACITIES)), iOff = Next(iCase, 2), iDefaultColor = Next(iCase, sizeof(DEFAULT_COLORS));
 	new iDefaultOpacity = Next(iCase, sizeof(DEFAULT_OPACITIES)), iLimit = Next(iCase, sizeof(LIMITS));
 
 	set_cvar_num("kfd_menu", iMenu);
-	set_cvar_string("kfd_access", ACCESS[iAccess]);
+	SetAccess(iAccess, iFlags);
 	set_cvar_string("kfd_color", DEFAULT_COLORS[iDefaultColor]);
 	set_cvar_num("kfd_opacity", DEFAULT_OPACITIES[iDefaultOpacity]);
 	set_cvar_num("kfd_max_opacity", LIMITS[iLimit]);
 	SetChoice(fmt("%s %s %s", CHOSEN_COLORS[iColor], CHOSEN_OPACITIES[iOpacity], iOff ? "off" : "on"));
 
 	// What the README promises
-	new bool:bShown = iAccess != 1 && !(iMenu && iOff);
+	new bool:bShown = MayUse(iAccess, iFlags) && !(iMenu && iOff);
 	new iStrength = iMenu && iOpacity ? str_to_num(CHOSEN_OPACITIES[iOpacity]) : DEFAULT_OPACITIES[iDefaultOpacity];
 	new iAlpha = min(iStrength, LIMITS[iLimit]) * 255 / 100;
 	new bool:bRight = CallKill() == (bShown ? 1 : 0);
@@ -109,9 +125,22 @@ TestChoice(iCase)
 
 	if (!bRight && ++g_iWrong <= 5)
 	{
-		Check(false, "menu %d, access ^"%s^", choice %s %s %s, kfd_color %s, kfd_opacity %d, kfd_max_opacity %d: %d fades, alpha %d instead of %d", iMenu, ACCESS[iAccess], CHOSEN_COLORS[iColor],
+		Check(false, "menu %d, access ^"%s^", flags ^"%s^", choice %s %s %s, kfd_color %s, kfd_opacity %d, kfd_max_opacity %d: %d fades, alpha %d instead of %d", iMenu, ACCESS[iAccess], FLAGS[iFlags], CHOSEN_COLORS[iColor],
 			CHOSEN_OPACITIES[iOpacity], iOff ? "off" : "on", DEFAULT_COLORS[iDefaultColor], DEFAULT_OPACITIES[iDefaultOpacity], LIMITS[iLimit], g_eFades[g_iPlayer][Fade_Count], g_eFades[g_iPlayer][Fade_Alpha], iAlpha);
 	}
+}
+
+SetAccess(const iAccess, const iFlags)
+{
+	set_cvar_string("kfd_access", ACCESS[iAccess]);
+	remove_user_flags(g_iPlayer);
+	set_user_flags(g_iPlayer, read_flags(FLAGS[iFlags]));
+}
+
+// What the README promises: everyone if there are no flags in the setting, otherwise any of them is enough
+bool:MayUse(const iAccess, const iFlags)
+{
+	return iAccess < 2 || iFlags == 1;
 }
 
 // Takes one digit of the number of the case
@@ -122,38 +151,37 @@ Next(&iCase, const iCount)
 	return iDigit;
 }
 
-TestChat()
+TestCommands()
 {
-	new iWrong, iKeys, iCurrent;
+	new iWrong, iKeys, iCurrent, iTotal = 2 * sizeof(ACCESS) * sizeof(FLAGS);
 
-	for (new iCase = 0; iCase < 8; iCase++)
+	for (new i = 0; i < iTotal; i++)
 	{
-		new iMenu = iCase & 1, iHide = (iCase >> 1) & 1, iAccess = (iCase >> 2) & 1;
+		new iCase = i, iMenu = Next(iCase, 2), iAccess = Next(iCase, sizeof(ACCESS)), iFlags = Next(iCase, sizeof(FLAGS));
+		new bool:bOpens = iMenu && MayUse(iAccess, iFlags);
 		set_cvar_num("kfd_menu", iMenu);
-		set_cvar_num("kfd_hide_chat", iHide);
-		set_cvar_string("kfd_access", ACCESS[iAccess]);
+		SetAccess(iAccess, iFlags);
 
 		CloseMenu(g_iPlayer);
 		new iResult = Call("CmdChat", g_iPlayer);
 		get_user_menu(g_iPlayer, iCurrent, iKeys);
-		new bool:bRight = (iCurrent == g_iMenuMain) == (iMenu && !iAccess) && iResult == (iMenu && iHide ? PLUGIN_HANDLED_MAIN : PLUGIN_CONTINUE);
+		new bool:bRight = (iCurrent == g_iMenuMain) == bOpens && iResult == PLUGIN_CONTINUE;
 
 		CloseMenu(g_iPlayer);
 		iResult = Call("CmdConsole", g_iPlayer);
 		get_user_menu(g_iPlayer, iCurrent, iKeys);
-		bRight = bRight && (iCurrent == g_iMenuMain) == (iMenu && !iAccess) && iResult == (iMenu ? PLUGIN_HANDLED : PLUGIN_CONTINUE);
+		bRight = bRight && (iCurrent == g_iMenuMain) == bOpens && iResult == (iMenu ? PLUGIN_HANDLED : PLUGIN_CONTINUE);
 
 		if (!bRight)
 		{
 			iWrong++;
-			Check(false, "commands: kfd_menu %d, kfd_hide_chat %d, kfd_access ^"%s^"", iMenu, iHide, ACCESS[iAccess]);
+			Check(false, "commands: kfd_menu %d, kfd_access ^"%s^", flags ^"%s^"", iMenu, ACCESS[iAccess], FLAGS[iFlags]);
 		}
 	}
 
 	set_cvar_num("kfd_menu", 1);
-	set_cvar_num("kfd_hide_chat", 0);
-	set_cvar_string("kfd_access", "t");
-	Check(!iWrong, "8 combinations of kfd_menu, kfd_hide_chat and kfd_access for both commands");
+	SetAccess(0, 0);
+	Check(!iWrong, "%d combinations of kfd_menu, kfd_access and flags for both commands", iTotal);
 }
 
 // Every limit can be reached in the menu and never exceeded, whatever the default is
