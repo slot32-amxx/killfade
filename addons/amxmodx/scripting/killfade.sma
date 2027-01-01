@@ -277,7 +277,8 @@ public OnColorMenu(const id, const iKey)
 // Not called for the victims of the planted bomb
 public OnPlayerKilled(const iVictim, const iKiller)
 {
-	if (iKiller == iVictim || !is_user_alive(iKiller) || !IsEnemy(iVictim, iKiller))
+	// The game itself decides who is an enemy here, mp_freeforall included. A suicide is a "teammate" too
+	if (!is_user_alive(iKiller) || rg_player_relationship(iVictim, iKiller) == GR_TEAMMATE)
 	{
 		return;
 	}
@@ -382,11 +383,6 @@ bool:CheckAccess(const id)
 
 	s32_print(id, "%l", "NO_ACC_COM");
 	return false;
-}
-
-bool:IsEnemy(const id, const iOther)
-{
-	return get_member(id, m_iTeam) != get_member(iOther, m_iTeam) || get_cvar_num("mp_freeforall");
 }
 
 OpenMenu(const id)
@@ -600,7 +596,7 @@ CreateColors(const szPath[])
 	fputs(iFile, "; name = red green blue text^n;^n");
 	fputs(iFile, "; name: up to 15 letters a-z, digits or _. The choice of the players is saved with it: a new name is a new color^n");
 	fputs(iFile, "; red green blue: from 0 to 255^n");
-	fputs(iFile, "; text: what players see. A text as it is or a language key^n;^n");
+	fputs(iFile, "; text: what players see, up to 47 bytes. A text as it is or a language key^n;^n");
 	fputs(iFile, "; Write your own language keys to data/lang/killfade_custom.txt, an update does not touch that file^n");
 	fputs(iFile, "; Example: pink = 255 105 180 Pink^n^n");
 

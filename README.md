@@ -80,7 +80,7 @@ The plugin creates `addons/amxmodx/configs/plugins/killfade.cfg` on the first st
 | `kfd_fade_in` | `0.1` | Seconds in which the color appears, up to 2, `0` for at once |
 | `kfd_hold` | `0.1` | Seconds for which the color stays, up to 2 |
 | `kfd_fade_out` | `0.4` | Seconds in which the color disappears, up to 2, `0` for at once |
-| `kfd_keep_days` | `90` | Days after the last visit for which the choice of a player is kept, `0` to keep it forever |
+| `kfd_keep_days` | `90` | Days after the last visit for which the choice of a player is kept, up to 3650, `0` to keep it forever |
 | `kfd_tag` | `KillFade` | Tag before the messages, up to 31 bytes. The brackets are added by the plugin. Empty for no tag. Not used if all Slot32 plugins on the server have one tag, see below |
 
 Until a player chooses something in the menu, their fade has the color `kfd_color` and the opacity `kfd_opacity`.
@@ -102,7 +102,7 @@ gold = 212 175 55 KFD_COLOR_GOLD
 
 - **Name:** up to 15 letters `a-z`, digits or `_`. The choice of a player is saved with it. If a color is removed, players who had chosen it get `kfd_color`.
 - **Red, green, blue:** from 0 to 255. A color close to white looks like a flashbang.
-- **Text:** what players see, as it is or as a language key.
+- **Text:** what players see, as it is or as a language key. Up to 47 bytes, the rest is cut off. A Cyrillic letter takes two bytes, a Chinese character three.
 
 For a text in several languages write a key of your own and put its translations into the new file `addons/amxmodx/data/lang/killfade_custom.txt`. Do not add them to `killfade.txt`: an update replaces that file.
 

@@ -6,7 +6,7 @@ Versions follow [semantic versioning](https://semver.org).
 
 ### Upgrading
 
-- PluginUpdater only reports this version: `kfd_hide_chat` is gone, so replace the files by hand.
+- PluginUpdater does not install this version by itself, because `kfd_hide_chat` is gone. PluginUpdater 1.1.0 or newer installs it after the command `amx_plugin_updater install killfade 2.0.0`. Older versions only report it: update PluginUpdater first, or replace the files by hand.
 - An existing `configs/plugins/killfade.cfg` is not changed. It still has `kfd_access "t"`, so only players with this flag have the fade and the menu. To open them to everyone, write `kfd_access ""` there and change the map.
 - If you have deleted the line `kfd_access` from the config, everyone has access after the update. To keep the limit, add `kfd_access "t"`.
 - The line `kfd_hide_chat` in the config does nothing any more and does no harm. You can delete it. If it was `1`, `/fade` is seen in the chat again.
@@ -14,6 +14,7 @@ Versions follow [semantic versioning](https://semver.org).
 ### Changed
 
 - The fade and the menu are for everyone by default: `kfd_access` is empty.
+- The German, Dutch, Spanish, Finnish, Hungarian, Polish and Romanian texts address the player politely.
 
 ### Removed
 
