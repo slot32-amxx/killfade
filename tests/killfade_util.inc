@@ -23,7 +23,7 @@ enum Fade
 
 new g_eFades[MAX_PLAYERS + 1][Fade];
 new g_iPre, g_iPost;
-stock g_iPostId, g_iPostVictim;
+stock g_iPreId, g_iPreVictim, g_iPostId, g_iPostVictim;
 new bool:g_bCancel;
 new g_iMenuMain, g_iMenuColors;
 stock g_szMenu[512];
@@ -80,6 +80,8 @@ public OnTestMenu(const iMessage, const iDest, const iEntity)
 public kfd_show_pre(const id, const iVictim)
 {
 	g_iPre++;
+	g_iPreId = id;
+	g_iPreVictim = iVictim;
 	return g_bCancel ? PLUGIN_HANDLED : PLUGIN_CONTINUE;
 }
 
@@ -155,9 +157,10 @@ stock Kill(const iKiller, const iVictim, const iInflictor = 0, const iDamageType
 	return g_eFades[iKiller][Fade_Count];
 }
 
-stock SendForeignFade(const id, const Float:flSeconds, const iAlpha = 255)
+// 0 and MSG_ALL or MSG_BROADCAST for everyone
+stock SendForeignFade(const id, const Float:flSeconds, const iAlpha = 255, const iDest = MSG_ONE)
 {
-	message_begin(MSG_ONE, get_user_msgid("ScreenFade"), .player = id);
+	message_begin(iDest, get_user_msgid("ScreenFade"), .player = id);
 	write_short(floatround(flSeconds * 4096));
 	write_short(0);
 	write_short(FFADE_IN);
