@@ -1,5 +1,5 @@
 // Goes through the combinations of the settings and compares each with what players should get according to the README.
-// Starts after killfade_colors.sma
+// Starts after killfade_colors.sma, goes on in killfade_messages.sma
 #include "killfade_util.inc"
 #include <nvault>
 
@@ -86,8 +86,7 @@ public TestChoices()
 	}
 
 	Check(!g_iWrong, "%d combinations of access, flags, menu, choice, defaults and limit (%d wrong)", iTotal, g_iWrong);
-	write_file(RESULTS, "DONE");
-	server_cmd("quit");
+	server_cmd("changelevel de_nuke");
 }
 
 TestChoice(iCase)

@@ -46,6 +46,7 @@ public TestDefaults()
 	get_cvar_string("kfd_access", szAccess, charsmax(szAccess));
 	Check(bool:file_exists(CONFIG), "the config is created");
 	Check(!szAccess[0], "everyone has access by default (%s)", szAccess);
+	Check(bool:LibraryExists(KFD_LIBRARY, LibType_Library), "other plugins can find the library");
 
 	g_iKiller = CreatePlayer("Killer", TEAM_CT);
 	g_iMate = CreatePlayer("Mate", TEAM_CT);
@@ -56,7 +57,8 @@ public TestDefaults()
 	Check(Kill(g_iKiller, g_iEnemy) == 1, "a kill shows the fade to a player without flags");
 	Check(IsColor(g_iKiller, 0, 0, 200) && g_eFades[g_iKiller][Fade_Alpha] == 76, "blue with 30%% opacity for a player who has not chosen anything");
 	Check(g_eFades[g_iKiller][Fade_Flags] == FFADE_OUT && IsNear(g_eFades[g_iKiller][Fade_Duration], 0.1), "the color appears in 0.1 seconds");
-	Check(g_iPre == 1 && g_iPost == 1 && g_iPostId == g_iKiller && g_iPostVictim == g_iEnemy, "both forwards are called with the killer and the victim");
+	Check(g_iPre == 1 && g_iPreId == g_iKiller && g_iPreVictim == g_iEnemy, "kfd_show_pre is called with the killer and the victim");
+	Check(g_iPost == 1 && g_iPostId == g_iKiller && g_iPostVictim == g_iEnemy, "kfd_show_post is called with the killer and the victim");
 	Check(g_eFades[g_iEnemy][Fade_Count] == 0 && g_eFades[g_iMate][Fade_Count] == 0, "nobody else sees it");
 
 	set_task(0.6, "TestDisappear");
@@ -84,7 +86,16 @@ public TestDisappear()
 	Check(Kill(g_iKiller, g_iMate) == 0, "no fade for a teammate");
 	set_cvar_num("mp_freeforall", 1);
 	Check(Kill(g_iKiller, g_iMate) == 1, "everyone is an enemy with mp_freeforall");
+	Kill(g_iKiller, g_iKiller);
+	Check(!is_user_alive(g_iKiller) && g_iPre == 0, "no fade for a suicide with mp_freeforall");
 	set_cvar_num("mp_freeforall", 0);
+	rg_round_respawn(g_iKiller);
+
+	// The team is changed without a death here
+	rg_set_user_team(g_iKiller, TEAM_TERRORIST);
+	Check(Kill(g_iKiller, g_iEnemy) == 0 && g_iPre == 0 && Kill(g_iKiller, g_iMate) == 1, "the teams are compared at the moment of the kill");
+	rg_set_user_team(g_iKiller, TEAM_CT);
+	Check(Kill(g_iKiller, g_iEnemy) == 1 && Kill(g_iKiller, g_iMate) == 0, "a former teammate is an enemy again");
 
 	g_bCancel = true;
 	Check(Kill(g_iKiller, g_iEnemy) == 0 && g_iPre == 1 && g_iPost == 0, "another plugin can cancel the fade");
@@ -208,6 +219,8 @@ public TestDuringForeignFade()
 public TestAfterForeignFade()
 {
 	Check(Kill(g_iKiller, g_iEnemy) == 1, "the fade works after the other one has ended");
+	TestFadeForEveryone(MSG_ALL, "MSG_ALL");
+	TestFadeForEveryone(MSG_BROADCAST, "MSG_BROADCAST");
 
 	new Float:vecOrigin[3], Float:vecAngles[3];
 	get_entvar(g_iKiller, var_origin, vecOrigin);
@@ -221,6 +234,14 @@ public TestAfterForeignFade()
 
 	rg_spawn_grenade(WEAPON_FLASHBANG, g_iEnemy, vecOrigin, Float:{ 0.0, 0.0, 0.0 }, 0.5, TEAM_TERRORIST);
 	set_task(1.0, "TestFlashbang");
+}
+
+TestFadeForEveryone(const iDest, const szName[])
+{
+	SendForeignFade(0, 5.0, _, iDest);
+	Check(Kill(g_iKiller, g_iEnemy) == 0 && Kill(g_iFlagged, g_iEnemy) == 0 && g_iPre == 0, "%s: a fade that another plugin sends to everyone is not replaced", szName);
+	SendForeignFade(0, 0.001, 0, iDest);
+	Check(Kill(g_iKiller, g_iEnemy) == 1 && Kill(g_iFlagged, g_iEnemy) == 1, "%s: the fade works again after the screens of all players are cleared", szName);
 }
 
 public TestFlashbang()
@@ -264,6 +285,12 @@ public TestFadeToBlack()
 	new iSpectator = CreatePlayer("Spectator", TEAM_SPECTATOR);
 	amxclient_cmd(iSpectator, "fade");
 	Check(Press(iSpectator, 2) == 1, "a spectator can use the menu");
+
+	set_member(iSpectator, m_hObserverTarget, g_iKiller);
+	rg_set_observer_mode(iSpectator, OBS_IN_EYE);
+	g_eFades[iSpectator][Fade_Count] = 0;
+	Check(Kill(g_iKiller, g_iEnemy) == 1 && g_eFades[iSpectator][Fade_Count] == 0, "a spectator does not see the fade of the player they watch");
+	Check(get_entvar(iSpectator, var_iuser1) == OBS_IN_EYE && get_entvar(iSpectator, var_iuser2) == g_iKiller, "the spectator has watched the killer");
 
 	server_cmd("changelevel cs_office");
 }

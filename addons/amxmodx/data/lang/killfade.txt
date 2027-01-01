@@ -19,7 +19,7 @@ KFD_NOT_SAVED = Without a SteamID your choice is kept only until you leave or th
 [de]
 KFD_MENU_TITLE = Einfärbung nach einem Kill
 KFD_MENU_COLOR = Farbe
-KFD_MENU_CHOOSE = Wähle eine Farbe
+KFD_MENU_CHOOSE = Wählen Sie eine Farbe
 KFD_MENU_RETURN = Hauptmenü
 KFD_MENU_OPACITY = Deckkraft
 KFD_MENU_STATUS = Status
@@ -32,7 +32,7 @@ KFD_COLOR_YELLOW = gelb
 KFD_COLOR_ORANGE = orange
 KFD_COLOR_RED = rot
 KFD_COLOR_PURPLE = violett
-KFD_NOT_SAVED = Ohne SteamID gilt deine Auswahl nur, bis du gehst oder die Karte wechselt.
+KFD_NOT_SAVED = Ohne SteamID gilt Ihre Auswahl nur, bis Sie gehen oder die Karte wechselt.
 
 [sr]
 KFD_MENU_TITLE = Bojenje posle ubistva
@@ -104,7 +104,7 @@ KFD_COLOR_YELLOW = gul
 KFD_COLOR_ORANGE = orange
 KFD_COLOR_RED = röd
 KFD_COLOR_PURPLE = lila
-KFD_NOT_SAVED = Utan SteamID gäller ditt val bara tills du lämnar servern eller banan byts.
+KFD_NOT_SAVED = Utan SteamID gäller ditt val bara tills du lämnar servern eller kartan byts.
 
 [da]
 KFD_MENU_TITLE = Farvetone efter et drab
@@ -127,7 +127,7 @@ KFD_NOT_SAVED = Uden SteamID gælder dit valg kun, indtil du går, eller banen s
 [pl]
 KFD_MENU_TITLE = Zabarwienie po zabójstwie
 KFD_MENU_COLOR = Kolor
-KFD_MENU_CHOOSE = Wybierz kolor
+KFD_MENU_CHOOSE = Proszę wybrać kolor
 KFD_MENU_RETURN = Menu główne
 KFD_MENU_OPACITY = Krycie
 KFD_MENU_STATUS = Stan
@@ -158,12 +158,12 @@ KFD_COLOR_YELLOW = geel
 KFD_COLOR_ORANGE = oranje
 KFD_COLOR_RED = rood
 KFD_COLOR_PURPLE = paars
-KFD_NOT_SAVED = Zonder SteamID geldt je keuze alleen tot je weggaat of de map verandert.
+KFD_NOT_SAVED = Zonder SteamID geldt uw keuze alleen tot u weggaat of de map verandert.
 
 [es]
 KFD_MENU_TITLE = Tinte tras una baja
 KFD_MENU_COLOR = Color
-KFD_MENU_CHOOSE = Elige un color
+KFD_MENU_CHOOSE = Elija un color
 KFD_MENU_RETURN = Menú principal
 KFD_MENU_OPACITY = Opacidad
 KFD_MENU_STATUS = Estado
@@ -176,10 +176,10 @@ KFD_COLOR_YELLOW = amarillo
 KFD_COLOR_ORANGE = naranja
 KFD_COLOR_RED = rojo
 KFD_COLOR_PURPLE = morado
-KFD_NOT_SAVED = Sin SteamID tu elección se guarda solo hasta que salgas o cambie el mapa.
+KFD_NOT_SAVED = Sin SteamID su elección se guarda solo hasta que salga o cambie el mapa.
 
 [bp]
-KFD_MENU_TITLE = Cor após uma morte
+KFD_MENU_TITLE = Cor após matar
 KFD_MENU_COLOR = Cor
 KFD_MENU_CHOOSE = Escolha uma cor
 KFD_MENU_RETURN = Menu principal
@@ -217,7 +217,7 @@ KFD_NOT_SAVED = Bez SteamID volba platí jen do odchodu nebo změny mapy.
 [fi]
 KFD_MENU_TITLE = Sävy tapon jälkeen
 KFD_MENU_COLOR = Väri
-KFD_MENU_CHOOSE = Valitse väri
+KFD_MENU_CHOOSE = Valitkaa väri
 KFD_MENU_RETURN = Päävalikko
 KFD_MENU_OPACITY = Peittävyys
 KFD_MENU_STATUS = Tila
@@ -230,7 +230,7 @@ KFD_COLOR_YELLOW = keltainen
 KFD_COLOR_ORANGE = oranssi
 KFD_COLOR_RED = punainen
 KFD_COLOR_PURPLE = violetti
-KFD_NOT_SAVED = Ilman SteamID:tä valinta on voimassa, kunnes poistut tai kartta vaihtuu.
+KFD_NOT_SAVED = Ilman SteamID:tä valinta on voimassa, kunnes poistutte tai kartta vaihtuu.
 
 [bg]
 KFD_MENU_TITLE = Оцветяване след убийство
@@ -253,7 +253,7 @@ KFD_NOT_SAVED = Без SteamID изборът важи до излизане и�
 [ro]
 KFD_MENU_TITLE = Colorare după o ucidere
 KFD_MENU_COLOR = Culoare
-KFD_MENU_CHOOSE = Alege o culoare
+KFD_MENU_CHOOSE = Alegeți o culoare
 KFD_MENU_RETURN = Meniul principal
 KFD_MENU_OPACITY = Opacitate
 KFD_MENU_STATUS = Stare
@@ -266,12 +266,12 @@ KFD_COLOR_YELLOW = galben
 KFD_COLOR_ORANGE = portocaliu
 KFD_COLOR_RED = roșu
 KFD_COLOR_PURPLE = violet
-KFD_NOT_SAVED = Fără SteamID, alegerea este valabilă doar până ieși sau se schimbă harta.
+KFD_NOT_SAVED = Fără SteamID, alegerea este valabilă doar până ieșiți sau se schimbă harta.
 
 [hu]
 KFD_MENU_TITLE = Színezés ölés után
 KFD_MENU_COLOR = Szín
-KFD_MENU_CHOOSE = Válassz színt
+KFD_MENU_CHOOSE = Válasszon színt
 KFD_MENU_RETURN = Főmenü
 KFD_MENU_OPACITY = Fedettség
 KFD_MENU_STATUS = Állapot
@@ -281,7 +281,7 @@ KFD_COLOR_BLUE = kék
 KFD_COLOR_CYAN = cián
 KFD_COLOR_GREEN = zöld
 KFD_COLOR_YELLOW = sárga
-KFD_COLOR_ORANGE = narancs
+KFD_COLOR_ORANGE = narancssárga
 KFD_COLOR_RED = piros
 KFD_COLOR_PURPLE = lila
 KFD_NOT_SAVED = SteamID nélkül a választás csak kilépésig vagy pályaváltásig érvényes.
@@ -356,7 +356,7 @@ KFD_COLOR_YELLOW = žuta
 KFD_COLOR_ORANGE = narančasta
 KFD_COLOR_RED = crvena
 KFD_COLOR_PURPLE = ljubičasta
-KFD_NOT_SAVED = Bez SteamID izbor vrijedi samo do izlaska ili promjene mape.
+KFD_NOT_SAVED = Bez SteamID-a izbor vrijedi samo do izlaska ili promjene mape.
 
 [bs]
 KFD_MENU_TITLE = Bojenje nakon ubistva
@@ -374,7 +374,7 @@ KFD_COLOR_YELLOW = žuta
 KFD_COLOR_ORANGE = narandžasta
 KFD_COLOR_RED = crvena
 KFD_COLOR_PURPLE = ljubičasta
-KFD_NOT_SAVED = Bez SteamID izbor važi samo do izlaska ili promjene mape.
+KFD_NOT_SAVED = Bez SteamID-a izbor važi samo do izlaska ili promjene mape.
 
 [ru]
 KFD_MENU_TITLE = Вспышка после убийства
@@ -431,7 +431,7 @@ KFD_COLOR_PURPLE = vjollcë
 KFD_NOT_SAVED = Pa SteamID zgjedhja vlen vetëm derisa të dilni ose të ndryshojë harta.
 
 [pt]
-KFD_MENU_TITLE = Cor após uma morte
+KFD_MENU_TITLE = Cor após matar
 KFD_MENU_COLOR = Cor
 KFD_MENU_CHOOSE = Escolha uma cor
 KFD_MENU_RETURN = Menu principal

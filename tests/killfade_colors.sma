@@ -9,6 +9,16 @@ new const COLORS_FILE[] = "addons/amxmodx/configs/killfade.ini";
 new const CONFIG[] = "addons/amxmodx/configs/plugins/killfade.cfg";
 new const DICTIONARY[] = "addons/amxmodx/data/lang/killfade_custom.txt";
 
+new const LONG_TEXT[] = "A text of the owner with more than 47 bytes in it, so its end is cut";
+const TEXT_BYTES = 47;
+
+// The plugin takes 191 bytes of a line
+new const LONG_LINES[] = { 190, 191, 192, 382 };
+// Of killfade.ini that is written for cs_italy
+const FIRST_WRONG_LINE = 11;
+const LAST_WRONG_LINE = 20;
+const TWICE_LINE = 21;
+
 new g_iMap = -1;
 new g_iKiller, g_iEnemy;
 new g_iChat, g_iUnknown;
@@ -69,6 +79,7 @@ public plugin_end()
 		// With the mark of Notepad at the start
 		write_file(COLORS_FILE, "^xEF;^xBB;^xBF;blue = 0 0 200 KFD_COLOR_BLUE");
 		write_file(COLORS_FILE, "; a comment");
+		WriteLongLines();
 		write_file(COLORS_FILE, "pink = 255 105 180 KFD_COLOR_PINK");
 		write_file(COLORS_FILE, "  lime=10  250   10    Лайм яркий  ");
 		write_file(COLORS_FILE, "plain_1 = 1 2 3");
@@ -87,7 +98,15 @@ public plugin_end()
 
 		for (new i = 1; i <= 40; i++)
 		{
-			write_file(COLORS_FILE, fmt("n%d = %d 0 0 Color %d%%", i, i, i));
+			// These seven are the third page: a text that is too long, with "8" and "9" under it
+			if (11 <= i <= 17)
+			{
+				write_file(COLORS_FILE, fmt("n%d = %d 0 0 %s", i, i, LONG_TEXT));
+			}
+			else
+			{
+				write_file(COLORS_FILE, fmt("n%d = %d 0 0 Color %d%%", i, i, i));
+			}
 		}
 
 		write_file(DICTIONARY, "[en]^nKFD_COLOR_PINK = Pink color^n^n[ru]^nKFD_COLOR_PINK = Розовый");
@@ -105,6 +124,32 @@ public plugin_end()
 		write_file(CONFIG, "kfd_hide_chat ^"1^"");
 		write_file(CONFIG, "kfd_opacity ^"20^"");
 	}
+}
+
+// Whatever stands at the end of a long line must not be read as a line of its own
+WriteLongLines()
+{
+	new iFile = fopen(COLORS_FILE, "at");
+	fputs(iFile, "; ");
+
+	for (new i = 0; i < 120; i++)
+	{
+		fputs(iFile, "ж");
+	}
+
+	fputs(iFile, "^n");
+
+	for (new i = 0; i < sizeof(LONG_LINES); i++)
+	{
+		for (new iByte = 0; iByte < LONG_LINES[i]; iByte++)
+		{
+			fputs(iFile, ";");
+		}
+
+		fputs(iFile, "tail = 7 7 7 Tail^n");
+	}
+
+	fclose(iFile);
 }
 
 public TestMap()
@@ -202,6 +247,7 @@ TestOwnColors()
 	CheckMenu("\r[\yKillFade\r]\w Choose a color\R1/5^n^n\r1.\y blue^n\r2.\w Pink color^n\r3.\w Лайм яркий^n\r4.\w plain_1^n\r5.\w Color 1%^n\r6.\w Color 2%^n\r7.\w Color 3%^n^n\d8. Back^n\r9.\w More^n\r0.\w Main menu",
 		"own colors: a key, a text and a name, the wrong lines are skipped, 35 colors are read");
 
+	TestLineNumbers();
 	Check(Press(g_iKiller, 2) == 1 && IsColor(g_iKiller, 255, 105, 180) && IsValue("STEAM_0:1:300", "pink 30 on"), "an own color is shown and saved");
 	Check(Press(g_iKiller, 3) == 1 && IsColor(g_iKiller, 10, 250, 10), "extra spaces in the file do no harm");
 
@@ -220,6 +266,7 @@ TestOwnColors()
 	Check(contain(g_szMenu, "\R2/5") != -1 && contain(g_szMenu, "\r7.\y Color 10%") != -1, "the list opens on the page with the chosen color");
 
 	Press(g_iKiller, 9);
+	TestLongestMenu();
 	Press(g_iKiller, 9);
 	Press(g_iKiller, 9);
 	Check(contain(g_szMenu, "\R5/5") != -1 && contain(g_szMenu, "\d9. More") != -1, "there is nothing after the last page");
@@ -231,6 +278,93 @@ TestOwnColors()
 	Check(IsColor(g_iEnemy, 255, 105, 180), "kfd_color can be an own color");
 
 	server_cmd("changelevel de_inferno");
+}
+
+// The numbers in the log are those that the server owner sees in an editor
+TestLineNumbers()
+{
+	new bool:bRight = true;
+
+	for (new iLine = 1; iLine <= TWICE_LINE; iLine++)
+	{
+		if (CountInLog(fmt("killfade.ini, line %d is skipped: it has to look", iLine)) != (FIRST_WRONG_LINE <= iLine <= LAST_WRONG_LINE ? 1 : 0))
+		{
+			bRight = false;
+			Check(false, "line %d of killfade.ini in the log", iLine);
+		}
+	}
+
+	Check(bRight && CountInLog(fmt("killfade.ini, line %d is skipped: the color ^"blue^"", TWICE_LINE)) == 1, "the wrong lines are named with their numbers, long lines before them do no harm");
+}
+
+CountInLog(const szText[])
+{
+	new szPath[64], szFile[64], szLine[256], iCount;
+	get_localinfo("amxx_logs", szPath, charsmax(szPath));
+	new iDirectory = open_dir(szPath, szFile, charsmax(szFile));
+
+	if (!iDirectory)
+	{
+		return 0;
+	}
+
+	do
+	{
+		new iFile = szFile[0] == 'L' ? fopen(fmt("%s/%s", szPath, szFile), "rt") : 0;
+
+		while (iFile && fgets(iFile, szLine, charsmax(szLine)))
+		{
+			iCount += contain(szLine, szText) != -1 ? 1 : 0;
+		}
+
+		if (iFile)
+		{
+			fclose(iFile);
+		}
+	}
+	while (next_file(iDirectory, szFile, charsmax(szFile)));
+
+	close_dir(iDirectory);
+	return iCount;
+}
+
+// Seven texts that are as long as they can be, both keys that turn the pages, and the longest words of all languages.
+// slot32.inc cuts what does not fit into its buffer, so the item "0" would be gone
+TestLongestMenu()
+{
+	new szText[TEXT_BYTES + 1], szLanguage[3], szLongest[3], iLongest, iLanguages = get_langsnum(), iWrong;
+	copy(szText, charsmax(szText), LONG_TEXT);
+
+	for (new i = 0; i < iLanguages; i++)
+	{
+		get_lang(i, szLanguage);
+		set_user_info(g_iKiller, "lang", szLanguage);
+		// The second page and back, this shows the menu again
+		Press(g_iKiller, 8);
+		Press(g_iKiller, 9);
+
+		new bool:bRight = contain(g_szMenu, "\R3/5") != -1 && HasText(fmt("^n\r0.\w %L", g_iKiller, "KFD_MENU_RETURN"));
+
+		for (new iItem = 1; iItem <= 7; iItem++)
+		{
+			bRight = bRight && contain(g_szMenu, fmt("\r%d.\w %s^n", iItem, szText)) != -1;
+		}
+
+		if (!bRight)
+		{
+			iWrong++;
+			Check(false, "the longest menu in the language %s: %d bytes", szLanguage, strlen(g_szMenu));
+		}
+
+		if (strlen(g_szMenu) > iLongest)
+		{
+			iLongest = strlen(g_szMenu);
+			szLongest = szLanguage;
+		}
+	}
+
+	set_user_info(g_iKiller, "lang", "en");
+	Check(iLanguages > 1 && !iWrong, "seven texts of %d bytes fit into the menu in %d languages, the longest one is %s with %d bytes", TEXT_BYTES, iLanguages, szLongest, iLongest);
 }
 
 TestBrokenColors()
