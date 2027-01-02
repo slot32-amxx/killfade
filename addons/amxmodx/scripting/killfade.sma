@@ -17,7 +17,7 @@
 #endif
 
 new const PLUGIN_NAME[] = "KillFade";
-new const PLUGIN_VERSION[] = "2.0.0";
+new const PLUGIN_VERSION[] = "2.1.0";
 new const PLUGIN_AUTHOR[] = "belomaxorka";
 
 new const VAULT[] = "killfade";
