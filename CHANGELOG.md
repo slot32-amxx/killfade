@@ -2,6 +2,16 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- `data/lang/killfade_custom.txt` can have any text of the plugin, not only the names of your colors. Every line is checked, and a wrong one is skipped and named in the log. See [Own texts and languages](https://slot32-amxx.github.io/settings/).
+
+### Fixed
+
+- With AMX Mod X 1.9 an official text that was changed in `killfade_custom.txt` came back after an update of `killfade.txt` and stayed until the server was restarted.
+
 ## 2.0.0 - 2027-01-02
 
 ### Upgrading

@@ -104,7 +104,7 @@ gold = 212 175 55 KFD_COLOR_GOLD
 - **Red, green, blue:** from 0 to 255. A color close to white looks like a flashbang.
 - **Text:** what players see, as it is or as a language key. Up to 47 bytes, the rest is cut off. A Cyrillic letter takes two bytes, a Chinese character three.
 
-For a text in several languages write a key of your own and put its translations into the new file `addons/amxmodx/data/lang/killfade_custom.txt`. Do not add them to `killfade.txt`: an update replaces that file.
+For a text in several languages write a key of your own and put its translations into the new file `addons/amxmodx/data/lang/killfade_custom.txt`, see [Translations](#translations). Do not add them to `killfade.txt`: an update replaces that file.
 
 ```ini
 [en]
@@ -147,6 +147,8 @@ public kfd_show_pre(const id, const iVictim)
 ## Translations
 
 All messages are in `addons/amxmodx/data/lang/killfade.txt`. Corrections and new languages are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
+
+To change a text or add a language only on your server, write it to the new file `killfade_custom.txt` next to it. An update replaces `killfade.txt`, but never your file. The format is [described on the website](https://slot32-amxx.github.io/settings/).
 
 ## Building
 
