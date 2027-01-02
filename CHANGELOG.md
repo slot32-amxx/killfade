@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 2.0.0 - 2027-01-02
 
 ### Upgrading
 
@@ -15,6 +15,11 @@ Versions follow [semantic versioning](https://semver.org).
 
 - The fade and the menu are for everyone by default: `kfd_access` is empty.
 - The German, Dutch, Spanish, Finnish, Hungarian, Polish and Romanian texts address the player politely.
+
+### Fixed
+
+- A long `kfd_tag` is no longer cut in the middle of a letter.
+- A setting on the first line of `configs/slot32.ini` works when Notepad has saved the file as UTF-8 with BOM.
 
 ### Removed
 
