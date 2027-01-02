@@ -12,8 +12,8 @@
 
 #pragma semicolon 1
 
-#if S32_VERSION < 10300
-	#error This plugin needs slot32.inc 1.3.0 or newer
+#if S32_VERSION < 10500
+	#error This plugin needs slot32.inc 1.5.0 or newer
 #endif
 
 new const PLUGIN_NAME[] = "KillFade";
@@ -25,7 +25,6 @@ new const MENU_MAIN[] = "KillFade Main";
 new const MENU_COLORS[] = "KillFade Colors";
 
 // Translations of the colors that the owner of the server adds. An update replaces killfade.txt, but not this file
-new const OWN_DICTIONARY[] = "killfade_custom.txt";
 
 const MAX_COLORS = 35;
 
@@ -107,8 +106,7 @@ public plugin_init()
 {
 	register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
 	register_dictionary("common.txt");
-	register_dictionary("killfade.txt");
-	RegisterOwnDictionary();
+	s32_register_dictionary("killfade.txt");
 
 	ReadColors();
 
@@ -340,19 +338,6 @@ public TaskDisappear(const iTask)
 	if (is_user_connected(id))
 	{
 		SendFade(id, g_flDisappear, 0.0, FADE_IN);
-	}
-}
-
-RegisterOwnDictionary()
-{
-	new szPath[PLATFORM_MAX_PATH];
-	get_localinfo("amxx_datadir", szPath, charsmax(szPath));
-	format(szPath, charsmax(szPath), "%s/lang/%s", szPath, OWN_DICTIONARY);
-
-	// AMX Mod X writes an error to the log about a missing file
-	if (file_exists(szPath))
-	{
-		register_dictionary(OWN_DICTIONARY);
 	}
 }
 
